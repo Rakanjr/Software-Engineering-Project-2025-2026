@@ -21,6 +21,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.4.5",
     "@my-better-t-app/config": "workspace:*",
     "turbo": "^2.6.3",
     "typescript": "catalog:"
