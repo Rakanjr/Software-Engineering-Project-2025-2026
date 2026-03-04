@@ -1,30 +1,30 @@
 {
-  "name": "my-better-t-app",
-  "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "type": "module",
-  "scripts": {
-    "dev": "turbo dev",
-    "build": "turbo build",
-    "check-types": "turbo check-types",
-    "dev:native": "turbo -F native dev",
-    "dev:web": "turbo -F web dev",
-    "dev:server": "turbo -F @my-better-t-app/backend dev",
-    "dev:setup": "turbo -F @my-better-t-app/backend dev:setup"
-  },
-  "dependencies": {
-    "@my-better-t-app/env": "workspace:*",
-    "dotenv": "catalog:",
-    "zod": "catalog:"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "2.4.5",
-    "@my-better-t-app/config": "workspace:*",
-    "turbo": "^2.6.3",
-    "typescript": "catalog:"
-  },
-  "packageManager": "pnpm@10.17.0"
+	"name": "my-better-t-app",
+	"private": true,
+	"workspaces": [
+		"apps/*",
+		"packages/*"
+	],
+	"type": "module",
+	"scripts": {
+		"dev": "turbo dev",
+		"build": "turbo build",
+		"check-types": "turbo check-types",
+		"dev:native": "turbo -F native dev",
+		"dev:web": "turbo -F web dev",
+		"dev:server": "turbo -F @my-better-t-app/backend dev",
+		"dev:setup": "turbo -F @my-better-t-app/backend dev:setup"
+	},
+	"dependencies": {
+		"@my-better-t-app/env": "workspace:*",
+		"dotenv": "catalog:",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.4.5",
+		"@my-better-t-app/config": "workspace:*",
+		"turbo": "^2.6.3",
+		"typescript": "catalog:"
+	},
+	"packageManager": "pnpm@10.17.0"
 }
