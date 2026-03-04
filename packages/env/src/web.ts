@@ -2,11 +2,12 @@ import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
 export const env = createEnv({
-  clientPrefix: "VITE_",
-  client: {
-    VITE_CONVEX_URL: z.url(),
-    VITE_CLERK_PUBLISHABLE_KEY: z.string().min(1),
-  },
-  runtimeEnv: (import.meta as any).env,
-  emptyStringAsUndefined: true,
+	clientPrefix: "VITE_",
+	client: {
+		VITE_CONVEX_URL: z.url(),
+		VITE_CLERK_PUBLISHABLE_KEY: z.string().min(1),
+	},
+	// biome-ignore lint/suspicious/noExplicitAny: Vite env typing workaround
+	runtimeEnv: (import.meta as any).env,
+	emptyStringAsUndefined: true,
 });
