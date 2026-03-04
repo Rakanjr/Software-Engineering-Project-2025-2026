@@ -1,5 +1,5 @@
 {
-	"name": "@my-better-t-app/backend",
+	"name": "@urban-fix/backend",
 	"version": "1.0.0",
 	"description": "",
 	"license": "ISC",
@@ -14,7 +14,7 @@
 		"zod": "catalog:"
 	},
 	"devDependencies": {
-		"@my-better-t-app/config": "workspace:*",
+		"@urban-fix/config": "workspace:*",
 		"@types/node": "^24.3.0",
 		"typescript": "catalog:"
 	}

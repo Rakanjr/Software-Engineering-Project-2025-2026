@@ -1,6 +1,6 @@
 import { ClerkProvider, useAuth } from "@clerk/clerk-react";
-import { env } from "@my-better-t-app/env/web";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
+import { env } from "@urban-fix/env/web";
 import { ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import ReactDOM from "react-dom/client";

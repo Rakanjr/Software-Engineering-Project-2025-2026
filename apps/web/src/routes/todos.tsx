@@ -1,6 +1,6 @@
-import { api } from "@my-better-t-app/backend/convex/_generated/api";
-import type { Id } from "@my-better-t-app/backend/convex/_generated/dataModel";
 import { createFileRoute } from "@tanstack/react-router";
+import { api } from "@urban-fix/backend/convex/_generated/api";
+import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
 import { Loader2, Trash2 } from "lucide-react";
 import { useState } from "react";

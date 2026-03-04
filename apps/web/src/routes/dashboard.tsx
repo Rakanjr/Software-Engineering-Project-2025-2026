@@ -1,6 +1,6 @@
 import { SignInButton, UserButton, useUser } from "@clerk/clerk-react";
-import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { createFileRoute } from "@tanstack/react-router";
+import { api } from "@urban-fix/backend/convex/_generated/api";
 import {
 	Authenticated,
 	AuthLoading,

@@ -18,11 +18,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 	head: () => ({
 		meta: [
 			{
-				title: "my-better-t-app",
+				title: "urban-fix",
 			},
 			{
 				name: "description",
-				content: "my-better-t-app is a web application",
+				content: "urban-fix is a web application",
 			},
 		],
 		links: [

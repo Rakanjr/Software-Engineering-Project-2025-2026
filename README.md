@@ -1,4 +1,4 @@
-# my-better-t-app
+# urban-fix
 
 This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, TanStack Router, Convex, and more.
 
@@ -20,25 +20,7 @@ First, install the dependencies:
 pnpm install
 ```
 
-## Convex Setup
-
-This project uses Convex as a backend. You'll need to set up Convex before running the app:
-
-```bash
-pnpm run dev:setup
-```
-
-Follow the prompts to create a new Convex project and connect it to your application.
-
-Copy environment variables from `packages/backend/.env.local` to `apps/*/.env`.
-
-### Clerk Authentication Setup
-
-- Follow the guide: [Convex + Clerk](https://docs.convex.dev/auth/clerk)
-- Set `CLERK_JWT_ISSUER_DOMAIN` in Convex Dashboard
-- Set `CLERK_PUBLISHABLE_KEY` in `apps/*/.env`
-
-Then, run the development server:
+And to run the development server:
 
 ```bash
 pnpm run dev
@@ -50,7 +32,7 @@ Your app will connect to the Convex cloud backend automatically.
 ## Project Structure
 
 ```
-my-better-t-app/
+urban-fix/
 ├── apps/
 │   ├── web/         # Frontend application (React + TanStack Router)
 ├── packages/
