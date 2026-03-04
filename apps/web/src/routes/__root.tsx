@@ -12,7 +12,6 @@ import { Toaster } from "@/components/ui/sonner";
 import "../index.css";
 
 export type RouterAppContext = {};
-console.log("hi");
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
 	component: RootComponent,

@@ -23,8 +23,6 @@ const TITLE_TEXT = `
  `;
 
 function HomeComponent() {
-	console.log("hi");
-
 	const healthCheck = useQuery(api.healthCheck.get);
 
 	return (
