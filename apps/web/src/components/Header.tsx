@@ -1,0 +1,52 @@
+import { Bell, List, Map as MapIcon, Moon, Sun } from "lucide-react";
+import { useTheme } from "@/components/theme-provider";
+import { BodyText, PageTitle } from "@/components/ui/typography";
+
+export function Header() {
+	const { theme, setTheme } = useTheme();
+
+	return (
+		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-foreground bg-background gap-4">
+			<div className="flex flex-col w-full sm:w-auto">
+				<PageTitle className="tracking-tight text-foreground">
+					UrbanFix
+				</PageTitle>
+				<BodyText className="text-muted-foreground">
+					Report and track infrastructure issues
+				</BodyText>
+			</div>
+
+			<div className="flex items-center gap-4 ml-auto">
+				<div className="flex rounded-md border-2 border-foreground overflow-hidden shadow-retro bg-background">
+					<button className="flex items-center gap-2 px-5 py-2 bg-blue-600 text-white font-medium hover:bg-blue-700 transition-colors">
+						<MapIcon size={18} />
+						Map
+					</button>
+					<div className="w-0.5 bg-foreground" />
+					<button className="flex items-center gap-2 px-4 py-2 text-foreground font-medium hover:bg-muted transition-colors">
+						<List size={18} />
+						List
+					</button>
+				</div>
+
+				<div className="relative cursor-pointer hover:opacity-80 transition-opacity flex items-center justify-center p-2">
+					<Bell size={24} className="text-foreground" />
+					<div className="absolute top-1 right-1 w-4 h-4 bg-red-600 rounded-full flex items-center justify-center text-xs font-bold text-white border-2 border-background">
+						1
+					</div>
+				</div>
+
+				<button
+					onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+					className="flex items-center justify-center w-10 h-10 rounded-md border-2 border-foreground bg-background shadow-retro xl hover:-translate-y-0.5 hover:shadow-retro-big active:translate-y-0 active:shadow-none transition-all"
+				>
+					{theme === "dark" ? (
+						<Sun size={20} className="text-foreground" />
+					) : (
+						<Moon size={20} className="text-foreground" />
+					)}
+				</button>
+			</div>
+		</header>
+	);
+}
