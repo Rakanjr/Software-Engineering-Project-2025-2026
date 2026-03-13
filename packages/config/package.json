@@ -5,6 +5,7 @@
 	"main": "./types.ts",
 	"types": "./types.ts",
 	"exports": {
-		".": "./types.ts"
+		".": "./types.ts",
+		"./tsconfig.base.json": "./tsconfig.base.json"
 	}
 }
