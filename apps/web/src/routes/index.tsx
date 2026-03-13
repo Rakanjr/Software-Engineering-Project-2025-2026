@@ -1,12 +1,6 @@
-import { SignInButton, UserButton, useUser } from "@clerk/clerk-react";
+import { SignInButton, UserButton } from "@clerk/clerk-react";
 import { createFileRoute } from "@tanstack/react-router";
-import { api } from "@urban-fix/backend/convex/_generated/api";
-import {
-	Authenticated,
-	AuthLoading,
-	Unauthenticated,
-	useQuery,
-} from "convex/react";
+import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
 import { BodyText, PageTitle } from "@/components/ui/typography";
 
 export const Route = createFileRoute("/")({
@@ -14,16 +8,13 @@ export const Route = createFileRoute("/")({
 });
 
 function RouteComponent() {
-	const privateData = useQuery(api.privateData.get);
-	const user = useUser();
-
 	return (
 		<>
 			<Authenticated>
 				<div>
 					<PageTitle>Dashboard</PageTitle>
-					<BodyText>Welcome {user.user?.fullName}</BodyText>
-					<BodyText>privateData: {privateData?.message}</BodyText>
+					<BodyText>Welcome </BodyText>
+					<BodyText>privateData: </BodyText>
 					<UserButton />
 				</div>
 			</Authenticated>
