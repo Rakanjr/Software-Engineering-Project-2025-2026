@@ -1,9 +1,57 @@
+import {
+	CATEGORY_TYPES,
+	NOTIFICATION_TYPES,
+	ROLE_TYPES,
+	STATUS_TYPES,
+} from "@urban-fix/config";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
-	todos: defineTable({
-		text: v.string(),
-		completed: v.boolean(),
+	users: defineTable({
+		clerkId: v.string(),
+		email: v.optional(v.string()),
+		givenName: v.string(),
+		lastName: v.optional(v.string()),
+		role: v.union(...ROLE_TYPES.map((role) => v.literal(role))),
+		pictureProfileUrl: v.optional(v.string()),
+	}).index("by_clerkId", ["clerkId"]),
+
+	locations: defineTable({
+		latitude: v.number(),
+		longitude: v.number(),
+		address: v.optional(v.string()),
+		photo_url: v.optional(v.string()),
+	}),
+
+	reports: defineTable({
+		user_id: v.id("users"),
+		location_id: v.id("locations"),
+		title: v.string(),
+		description: v.optional(v.string()),
+		category: v.union(...CATEGORY_TYPES.map((category) => v.literal(category))),
+		status: v.union(...STATUS_TYPES.map((status) => v.literal(status))),
+		upvote_count: v.number(),
+		updated_at: v.number(),
+	}),
+
+	comment: defineTable({
+		report_id: v.id("reports"),
+		user_id: v.id("users"),
+		content: v.string(),
+	}),
+
+	notifications: defineTable({
+		report_id: v.id("reports"),
+		user_id: v.id("users"),
+		type: v.union(...NOTIFICATION_TYPES.map((type) => v.literal(type))),
+		title: v.string(),
+		message: v.string(),
+		opened_at: v.optional(v.number()),
+	}),
+
+	user_upvotes: defineTable({
+		user_id: v.id("users"),
+		report_id: v.id("reports"),
 	}),
 });

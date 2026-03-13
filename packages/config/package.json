@@ -1,5 +1,10 @@
 {
 	"name": "@urban-fix/config",
 	"version": "0.0.0",
-	"private": true
+	"private": true,
+	"main": "./types.ts",
+	"types": "./types.ts",
+	"exports": {
+		".": "./types.ts"
+	}
 }

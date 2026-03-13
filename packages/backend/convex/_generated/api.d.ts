@@ -8,9 +8,9 @@
  * @module
  */
 
-import type * as healthCheck from "../healthCheck.js";
-import type * as privateData from "../privateData.js";
-import type * as todos from "../todos.js";
+import type * as clerkWebhook from "../clerkWebhook.js";
+import type * as http from "../http.js";
+import type * as user from "../user.js";
 
 import type {
   ApiFromModules,
@@ -19,9 +19,9 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  healthCheck: typeof healthCheck;
-  privateData: typeof privateData;
-  todos: typeof todos;
+  clerkWebhook: typeof clerkWebhook;
+  http: typeof http;
+  user: typeof user;
 }>;
 
 /**

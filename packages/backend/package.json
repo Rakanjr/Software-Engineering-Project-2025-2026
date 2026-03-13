@@ -11,11 +11,12 @@
 	"dependencies": {
 		"convex": "catalog:",
 		"dotenv": "catalog:",
+		"svix": "^1.88.0",
 		"zod": "catalog:"
 	},
 	"devDependencies": {
-		"@urban-fix/config": "workspace:*",
 		"@types/node": "^24.3.0",
+		"@urban-fix/config": "workspace:*",
 		"typescript": "catalog:"
 	}
 }
