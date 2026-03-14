@@ -13,7 +13,7 @@ function RouteComponent() {
 			{/*<Authenticated>*/}
 			<div className="flex flex-col min-h-screen">
 				<Header />
-				<main className="flex-1 p-4 md:p-8 bg-background">
+				<main className="flex-1 bg-background">
 					<MapView />
 				</main>
 			</div>
