@@ -9,7 +9,7 @@ export function MapView() {
 				</div>
 				<h3 className="text-xl font-bold mb-2">Map View</h3>
 				<p className="text-muted-foreground text-sm">
-					Infrastructure issues will appear here on the map /testing.  
+					Infrastructure issues will appear here on the map.
 				</p>
 			</div>
 		</div>
