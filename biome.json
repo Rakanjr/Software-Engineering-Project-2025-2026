@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.5/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.4.6/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -12,7 +12,6 @@
     "enabled": true,
     "indentStyle": "tab"
   },
-
   "linter": {
     "enabled": true,
     "rules": {
@@ -25,13 +24,13 @@
   },
   "css": {
     "parser": {
-      "allowWrongLineComments": true
+      "allowWrongLineComments": true,
+      "tailwindDirectives": true
     },
     "linter": {
       "enabled": true
     }
   },
-
   "javascript": {
     "formatter": {
       "quoteStyle": "double"
