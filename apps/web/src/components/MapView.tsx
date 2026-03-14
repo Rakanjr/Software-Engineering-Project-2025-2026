@@ -1,5 +1,5 @@
 import { useTheme } from "next-themes";
-import { useCallback, useMemo, useRef } from "react"; // Removed useEffect, added useCallback
+import { useCallback, useMemo, useRef } from "react";
 import MapGL, { GeolocateControl } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 
