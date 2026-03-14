@@ -15,6 +15,7 @@
 		"zod": "catalog:"
 	},
 	"devDependencies": {
+		"@faker-js/faker": "^10.3.0",
 		"@types/node": "^24.3.0",
 		"@urban-fix/config": "workspace:*",
 		"typescript": "catalog:"
