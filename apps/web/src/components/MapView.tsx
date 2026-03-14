@@ -2,6 +2,8 @@ import { useTheme } from "next-themes";
 import { useCallback, useMemo, useRef, useState } from "react";
 import MapGL, { GeolocateControl } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { LocateFixed } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const MAP_STYLES = {
 	light: "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json",
@@ -15,6 +17,7 @@ export function MapView() {
 	const [currentLocationString, setCurrentLocationString] = useState<
 		string | null
 	>(null);
+	const [isMapReady, setIsMapReady] = useState(false);
 
 	const currentMapStyle = useMemo(() => {
 		return resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light;
@@ -22,6 +25,7 @@ export function MapView() {
 
 	const handleMapLoad = useCallback(() => {
 		if (geoControlRef.current) {
+			setIsMapReady(true);
 			geoControlRef.current.trigger();
 		}
 	}, []);
@@ -51,8 +55,25 @@ export function MapView() {
 
 	return (
 		<div className="relative h-full w-full">
+			<button
+				disabled={!isMapReady}
+				onClick={() => geoControlRef.current?.trigger()}
+				className={cn(
+					"absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center transition-colors",
+					"border-2 border-foreground shadow-retro rounded-md bg-background",
+
+					isMapReady &&
+						"text-foreground hover:bg-accent hover:text-accent-foreground cursor-pointer",
+
+					!isMapReady && "text-muted-foreground opacity-50 cursor-not-allowed",
+				)}
+				aria-label="Find my location"
+			>
+				<LocateFixed className="h-5 w-5" />
+			</button>
+
 			{currentLocationString && (
-				<div className="absolute top-4 left-4 z-10 rounded-lg bg-background px-3 py-2 shadow-retro border-2 border-foreground">
+				<div className="absolute top-4 left-4 z-10 rounded-md bg-background px-3 py-2 shadow-retro border-2 border-foreground">
 					<p className="text-xs font-semibold text-foreground uppercase tracking-wider">
 						Location
 					</p>
@@ -73,7 +94,7 @@ export function MapView() {
 			>
 				<GeolocateControl
 					ref={geoControlRef}
-					position="top-right"
+					style={{ display: "none" }}
 					onGeolocate={handleGeolocate}
 				/>
 			</MapGL>
