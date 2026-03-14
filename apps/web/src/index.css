@@ -65,7 +65,7 @@
 	--sidebar-accent-foreground: oklch(0.95 0.01 60);
 	--sidebar-border: oklch(0.35 0.01 60);
 	--sidebar-ring: oklch(0.50 0.01 60);
-	--retro-shadow-color: oklch(0.15 0.01 95);
+	--retro-shadow-color: transparent;
 }
 
 @theme inline {

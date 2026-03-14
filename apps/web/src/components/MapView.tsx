@@ -23,7 +23,15 @@ export function MapView() {
 	}, []);
 
 	return (
-		<div className="relative isolate flex h-full w-full items-center justify-center overflow-hidden">
+		<div className="relative h-full w-full">
+			<div className="absolute top-4 left-4 z-10 rounded-lg bg-background px-3 py-2 shadow-retro border-2 border-foreground">
+				<p className="text-xs font-semibold text-foreground uppercase tracking-wider">
+					Location
+				</p>
+				<p className="text-sm font-bold text-muted-foreground">
+					Birmingham, UK
+				</p>
+			</div>
 			<MapGL
 				initialViewState={{
 					longitude: -1.9305,
