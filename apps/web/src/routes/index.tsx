@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Authenticated, AuthLoading } from "convex/react";
 import { Header } from "@/components/Header";
 import { MapView } from "@/components/MapView";
 
@@ -23,11 +22,11 @@ function RouteComponent() {
 					<SignInButton />
 				</div>
 			</Unauthenticated>*/}
-			<AuthLoading>
+			{/*<AuthLoading>
 				<div className="flex items-center justify-center h-full">
 					Loading...
 				</div>
-			</AuthLoading>
+			</AuthLoading>*/}
 		</>
 	);
 }
