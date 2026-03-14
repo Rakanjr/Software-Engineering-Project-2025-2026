@@ -38,7 +38,7 @@ export function Header() {
 
 				<button
 					onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-					className="flex items-center justify-center w-10 h-10 rounded-md border-2 border-foreground bg-background shadow-retro xl hover:-translate-y-0.5 hover:shadow-retro-big active:translate-y-0 active:shadow-none transition-all"
+					className="flex items-center justify-center w-10 h-10 rounded-md border-2 border-foreground bg-background shadow-retro hover:-translate-y-0.5 hover:shadow-retro-big active:translate-y-0 active:shadow-none transition-all"
 				>
 					{theme === "dark" ? (
 						<Sun size={20} className="text-foreground" />
