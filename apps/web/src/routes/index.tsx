@@ -10,14 +10,14 @@ export const Route = createFileRoute("/")({
 function RouteComponent() {
 	return (
 		<>
-			<Authenticated>
-				<div className="flex flex-col min-h-screen">
-					<Header />
-					<main className="flex-1 p-4 md:p-8 bg-background">
-						<MapView />
-					</main>
-				</div>
-			</Authenticated>
+			{/*<Authenticated>*/}
+			<div className="flex flex-col min-h-screen">
+				<Header />
+				<main className="flex-1 p-4 md:p-8 bg-background">
+					<MapView />
+				</main>
+			</div>
+			{/*</Authenticated>*/}
 			{/*<Unauthenticated>
 				<div className="flex items-center justify-center h-full">
 					<SignInButton />
