@@ -85,6 +85,8 @@ export const getNearbyReports = query({
 			reports.map(async (report) => {
 				const location = await ctx.db.get(report.location_id);
 
+				if (!location) return null;
+
 				return {
 					report,
 					location,
@@ -92,6 +94,6 @@ export const getNearbyReports = query({
 			}),
 		);
 
-		return reportsWithLocations;
+		return reportsWithLocations.filter((item) => item !== null);
 	},
 });
