@@ -115,6 +115,8 @@ export const getNearbyReports = query({
 			}),
 		);
 
-		return reportsWithLocations.filter((item) => item !== null);
+		return reportsWithLocations
+			.filter((item) => item !== null)
+			.sort((a, b) => a.distanceMeters - b.distanceMeters); //sorts the closest reports first then the farther ones
 	},
 });
