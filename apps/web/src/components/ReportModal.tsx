@@ -26,6 +26,8 @@ interface ReportModalProps {
 
 export function ReportModal({ coords, onClose }: ReportModalProps) {
 	const [step, setStep] = useState<1 | 2>(1);
+	const [isClosing, setIsClosing] = useState(false);
+
 	const createReport = useErrorCatchingMutation(api.reports.createReport);
 
 	const {
@@ -42,9 +44,17 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 
 	const selectedCategory = watch("category");
 
+	const handleClose = () => {
+		setIsClosing(true);
+		setTimeout(() => {
+			setIsClosing(false);
+			onClose();
+		}, 200);
+	};
+
 	const handleNext = async () => {
 		const isStep1Valid = await trigger(["category", "title"]);
-		if (isStep1Valid) setStep(2); // only switch to step 2 when step 1 fields are complete
+		if (isStep1Valid) setStep(2);
 	};
 
 	const onSubmit = async (data: ReportFormData) => {
@@ -63,19 +73,23 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 			latitude: coords.lat,
 			longitude: coords.lng,
 		});
-		onClose();
+		handleClose();
 	};
 
 	return (
 		<div
-			className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm animate-in fade-in duration-200 p-4"
-			onClick={onClose}
+			className={`fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm duration-200 p-4 ${
+				isClosing ? "animate-out fade-out" : "animate-in fade-in"
+			}`}
+			onClick={handleClose}
 		>
 			<div
-				className="w-full max-w-md bg-background border-2 border-foreground shadow-retro-big rounded-xl flex flex-col max-h-[90vh]"
+				className={`w-full max-w-md bg-background border-2 border-foreground shadow-retro-big rounded-xl flex flex-col max-h-[90vh] duration-200 ${
+					isClosing ? "animate-out zoom-out-95" : "animate-in zoom-in-95"
+				}`}
 				onClick={(e) => e.stopPropagation()}
 			>
-				<ReportModalHeader step={step} onClose={onClose} />
+				<ReportModalHeader step={step} onClose={handleClose} />
 
 				<div className="p-4 overflow-y-auto">
 					<form
