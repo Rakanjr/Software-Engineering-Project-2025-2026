@@ -22,7 +22,9 @@ export default defineSchema({
 		longitude: v.number(),
 		address: v.optional(v.string()),
 		photo_url: v.optional(v.string()),
-	}),
+	})
+		.index("by_latitude", ["latitude"])
+		.index("by_longitude", ["longitude"]),
 
 	reports: defineTable({
 		user_id: v.id("users"),
@@ -33,7 +35,10 @@ export default defineSchema({
 		status: v.union(...STATUS_TYPES.map((status) => v.literal(status))),
 		upvote_count: v.number(),
 		updated_at: v.number(),
-	}),
+	})
+		.index("by_location_id", ["location_id"])
+		.index("by_status", ["status"])
+		.index("by_updated_at", ["updated_at"]),
 
 	comment: defineTable({
 		report_id: v.id("reports"),
