@@ -11,6 +11,7 @@ import {
 	Trash2,
 	TriangleAlert,
 } from "lucide-react";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { cn } from "@/lib/utils";
 
 const MAP_STYLES = {
@@ -129,13 +130,13 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 				</div>
 			</div>
 
-			<button
+			<PrimaryButton
 				onClick={handleCreateReport}
-				className="absolute bottom-10 right-10 z-10 flex items-center gap-2 px-6 py-3 font-bold bg-primary text-primary-foreground rounded-md border-2 border-foreground shadow-retro hover-retro-lift hover:shadow-retro-accent active:translate-y-0 active:shadow-none transition-all hover:bg-primary-accent hover:text-primary-accent-foreground cursor-pointer"
+				className="absolute bottom-10 right-10 z-10"
 			>
 				<Plus className="h-5 w-5" />
 				Create Report
-			</button>
+			</PrimaryButton>
 
 			<MapGL
 				initialViewState={{
