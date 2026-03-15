@@ -5,9 +5,9 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
-
 import "../index.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 
 export type RouterAppContext = {};
 
@@ -44,6 +44,7 @@ function RootComponent() {
 			>
 				<div className="grid grid-rows-[auto_1fr] h-svh">
 					<Outlet />
+					<Toaster position="bottom-center" />
 				</div>
 			</ThemeProvider>
 			<TanStackRouterDevtools position="bottom-left" />

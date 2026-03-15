@@ -1,13 +1,14 @@
+import { SignInButton } from "@clerk/clerk-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { Header } from "@/components/Header";
 import { MapView } from "@/components/MapView";
 import { ReportModal } from "@/components/ReportModal";
-import { SyncUser } from "@/components/syncUser";
-import { SignInButton } from "@clerk/clerk-react";
-import { createFileRoute,  } from "@tanstack/react-router";
-import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
-import { useState } from "react";
+import { SyncUser } from "@/components/SyncUser";
 
-export const Route = createFileRoute("/Index")({
+export const Route = createFileRoute("/")({
 	component: RouteComponent,
 });
 
@@ -21,7 +22,7 @@ function RouteComponent() {
 	const handleOpenModal = (coords: { lat: number; lng: number } | null) => {
 		setReportCoords(coords);
 		setIsModalOpen(true);
-	}
+	};
 
 	return (
 		<>
@@ -36,7 +37,10 @@ function RouteComponent() {
 					{isModalOpen && (
 						<ReportModal
 							coords={reportCoords}
-							onClose={() => setIsModalOpen(false)}
+							onClose={() => {
+								setIsModalOpen(false);
+								setReportCoords(null);
+							}}
 						/>
 					)}
 				</div>
@@ -64,5 +68,5 @@ function RouteComponent() {
 				</div>
 			</AuthLoading>
 		</>
-	)
+	);
 }

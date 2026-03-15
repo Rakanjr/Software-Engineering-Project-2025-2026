@@ -1,3 +1,4 @@
+import { api } from "@urban-fix/backend/convex/_generated/api";
 import {
 	CATEGORY_ICONS,
 	CATEGORY_TYPES,
@@ -5,6 +6,7 @@ import {
 } from "@urban-fix/config";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useErrorCatchingMutation } from "@/hooks/useErrorCatchingMutation";
 import { CategorySelector } from "./createReport/CategorySelector";
 import { LocationField } from "./createReport/LocationField";
 import { PhotoPlaceholder } from "./createReport/PhotoPlaceholder";
@@ -24,6 +26,7 @@ interface ReportModalProps {
 
 export function ReportModal({ coords, onClose }: ReportModalProps) {
 	const [step, setStep] = useState<1 | 2>(1);
+	const createReport = useErrorCatchingMutation(api.reports.createReport);
 
 	const {
 		register,
@@ -31,6 +34,7 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 		setValue,
 		watch,
 		trigger,
+		setError,
 		formState: { errors },
 	} = useForm<ReportFormData>({
 		defaultValues: { category: "", title: "", description: "" },
@@ -43,8 +47,22 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 		if (isStep1Valid) setStep(2); // only switch to step 2 when step 1 fields are complete
 	};
 
-	const onSubmit = (data: ReportFormData) => {
-		console.log("Submitting report:", { ...data, coords });
+	const onSubmit = async (data: ReportFormData) => {
+		if (!coords) {
+			setError("root", {
+				type: "manual",
+				message: "Location coordinates are missing.",
+			});
+			return;
+		}
+
+		createReport({
+			category: data.category as category_type,
+			title: data.title,
+			description: data.description,
+			latitude: coords.lat,
+			longitude: coords.lng,
+		});
 		onClose();
 	};
 
@@ -65,6 +83,11 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 						onSubmit={handleSubmit(onSubmit)}
 						className="space-y-6"
 					>
+						{errors.root && (
+							<div className="p-3 mb-4 rounded-md border-2 border-destructive bg-destructive/10 text-destructive text-sm font-bold">
+								{errors.root.message}
+							</div>
+						)}
 						{step === 1 && (
 							<div className="space-y-6 animate-in slide-in-from-left-4 duration-300">
 								<input

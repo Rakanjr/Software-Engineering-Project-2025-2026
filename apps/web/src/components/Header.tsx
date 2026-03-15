@@ -1,7 +1,7 @@
 import { Bell, List, Map as MapIcon, Moon, Sun } from "lucide-react";
 import { useState } from "react";
-import { BodyText, PageTitle } from "@/components/ui/typography";
 import { useTheme } from "./theme-provider";
+import { BodyText, PageTitle } from "./ui/Typography";
 
 export function Header() {
 	const { theme, setTheme } = useTheme();
