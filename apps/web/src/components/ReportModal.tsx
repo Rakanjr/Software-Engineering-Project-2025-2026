@@ -20,11 +20,12 @@ interface ReportFormData {
 }
 
 interface ReportModalProps {
-	coords: { lat: number; lng: number } | null;
+	coords: { lat: number; lng: number; address?: string } | null;
+	isLoading?: boolean;
 	onClose: () => void;
 }
 
-export function ReportModal({ coords, onClose }: ReportModalProps) {
+export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 	const [step, setStep] = useState<1 | 2>(1);
 	const [isClosing, setIsClosing] = useState(false);
 
@@ -140,7 +141,7 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 									)}
 								</div>
 
-								<LocationField coords={coords} />
+								<LocationField coords={coords} isLoading={isLoading} />
 							</div>
 						)}
 

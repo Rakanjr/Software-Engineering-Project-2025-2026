@@ -32,7 +32,10 @@ const iconMap: Record<string, React.ElementType> = {
 };
 
 interface MapViewProps {
-	onOpenReportModal: (coords: { lat: number; lng: number } | null) => void;
+	onOpenReportModal: (
+		coords: { lat: number; lng: number; address?: string } | null,
+		isLoading?: boolean,
+	) => void;
 }
 
 export function MapView({ onOpenReportModal }: MapViewProps) {
@@ -67,6 +70,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 	const handleGeolocate = useCallback(async (e: GeolocationPosition) => {
 		const { latitude, longitude } = e.coords;
+		setPinnedCoords(null);
 		setCurrentCoords({ lat: latitude, lng: longitude });
 
 		try {
@@ -75,12 +79,12 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 			);
 			const data = await response.json();
 
+			const road = data.address.road || data.address.street;
 			const city =
 				data.address.city || data.address.town || data.address.village;
-			const country = data.address.country;
 
-			if (city && country) {
-				setCurrentLocationString(`${city}, ${country}`);
+			if (road && city) {
+				setCurrentLocationString(`${road}, ${city}`);
 			}
 		} catch (error) {
 			console.error("Could not fetch city name:", error);
@@ -94,12 +98,40 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 		});
 	}, []);
 
-	const handleCreateReport = useCallback(() => {
-		onOpenReportModal(pinnedCoords || currentCoords);
-	}, [pinnedCoords, currentCoords, onOpenReportModal]);
+	const handleCreateReport = useCallback(async () => {
+		const coords = pinnedCoords || currentCoords;
+		if (!coords) return;
+
+		if (!pinnedCoords && currentCoords && currentLocationString) {
+			onOpenReportModal(
+				{ ...currentCoords, address: currentLocationString },
+				false,
+			);
+			return;
+		}
+
+		onOpenReportModal({ ...coords, address: undefined }, true);
+
+		try {
+			const response = await fetch(
+				`https://nominatim.openstreetmap.org/reverse?lat=${coords.lat}&lon=${coords.lng}&format=json`,
+			);
+			const data = await response.json();
+
+			const road = data.address.road || data.address.street;
+			const city =
+				data.address.city || data.address.town || data.address.village;
+			const address = road && city ? `${road}, ${city}` : undefined;
+
+			onOpenReportModal({ ...coords, address }, false);
+		} catch (error) {
+			console.error("Could not fetch address:", error);
+			onOpenReportModal({ ...coords, address: undefined }, false);
+		} finally {
+		}
+	}, [pinnedCoords, currentCoords, currentLocationString, onOpenReportModal]);
 
 	const handleLocateMe = () => {
-		setPinnedCoords(null);
 		geoControlRef.current?.trigger();
 	};
 
@@ -162,6 +194,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 			<PrimaryButton
 				onClick={handleCreateReport}
+				disabled={!pinnedCoords && !currentCoords}
 				className="absolute bottom-10 right-10 z-10"
 			>
 				<Plus className="h-5 w-5" />
@@ -183,6 +216,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 					ref={geoControlRef}
 					style={{ display: "none" }}
 					onGeolocate={handleGeolocate}
+					onError={() => {}}
 				/>
 
 				{pinnedCoords && (
