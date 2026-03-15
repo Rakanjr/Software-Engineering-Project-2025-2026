@@ -70,3 +70,14 @@ export const createReport = mutation({
 		});
 	},
 });
+
+export const getNearbyReports = query({
+	args: {
+		userLat: v.number(), //
+		userLng: v.number(), //where the user is
+		radiusMeters: v.number(), // how far out to search
+	},
+	handler: async (_ctx, _args) => {
+		return [];
+	},
+});
