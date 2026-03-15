@@ -1,6 +1,7 @@
 import { CATEGORY_TYPES, ERRORS } from "@urban-fix/config";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { report } from "process";
 
 //converts an angle from degrees to radians since latitude and longitude are given in degrees
 function toRadians(value: number) {
@@ -80,6 +81,17 @@ export const getNearbyReports = query({
 	handler: async (ctx, _args) => {
 		const reports = await ctx.db.query("reports").collect(); //query convex for reports and collect them and then return
 
-		return reports;
+		const reportsWithLocations = await Promise.all(
+			reports.map(async (report) => {
+				const location = await ctx.db.get(report.location_id);
+
+				return {
+					report,
+					location,
+				};
+			}),
+		);
+
+		return reportsWithLocations;
 	},
 });
