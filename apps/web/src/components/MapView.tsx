@@ -11,7 +11,7 @@ const MAP_STYLES = {
 } as const;
 
 interface MapViewProps {
-	onOpenReportModal: (coords: { lat: number; lng: number }) => void;
+	onOpenReportModal: (coords: { lat: number; lng: number } | null) => void;
 }
 
 export function MapView({ onOpenReportModal }: MapViewProps) {
@@ -62,7 +62,6 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 	}, []);
 
 	const handleCreateReport = useCallback(() => {
-		if (!currentCoords) return;
 		onOpenReportModal(currentCoords);
 	}, [currentCoords, onOpenReportModal]);
 
@@ -95,15 +94,8 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 			)}
 
 			<button
-				disabled={!currentCoords}
 				onClick={handleCreateReport}
-				className={cn(
-					"absolute bottom-1/14 right-10 z-10 flex items-center gap-2 px-6 py-3 font-bold transition-all rounded-md",
-					"border-2 border-foreground bg-primary text-primary-foreground",
-					currentCoords
-						? "shadow-retro-big cursor-pointer hover:-translate-y-1 hover:shadow-[6px_6px_0px_var(--retro-shadow-color)]"
-						: "opacity-50 cursor-not-allowed shadow-none",
-				)}
+				className="absolute bottom-1/14 right-10 z-10 flex items-center gap-2 px-6 py-3 font-bold transition-all rounded-md border-2 border-foreground bg-primary text-primary-foreground shadow-retro-big cursor-pointer hover:-translate-y-1 hover:shadow-[6px_6px_0px_var(--retro-shadow-color)]"
 			>
 				<Plus className="h-5 w-5" />
 				Create Report
