@@ -10,6 +10,7 @@
 
 import type * as clerkWebhook from "../clerkWebhook.js";
 import type * as http from "../http.js";
+import type * as reports from "../reports.js";
 import type * as seed from "../seed.js";
 import type * as users from "../users.js";
 
@@ -22,6 +23,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   clerkWebhook: typeof clerkWebhook;
   http: typeof http;
+  reports: typeof reports;
   seed: typeof seed;
   users: typeof users;
 }>;
