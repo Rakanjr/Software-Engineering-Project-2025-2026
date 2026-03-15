@@ -5,9 +5,9 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
-import { ThemeProvider } from "@/components/theme-provider";
 
 import "../index.css";
+import { ThemeProvider } from "@/components/theme-provider";
 
 export type RouterAppContext = {};
 
@@ -38,7 +38,7 @@ function RootComponent() {
 			<HeadContent />
 			<ThemeProvider
 				attribute="class"
-				defaultTheme="dark"
+				defaultTheme="white"
 				disableTransitionOnChange
 				storageKey="vite-ui-theme"
 			>

@@ -1,7 +1,7 @@
 import { Bell, List, Map as MapIcon, Moon, Sun } from "lucide-react";
 import { useState } from "react";
-import { useTheme } from "@/components/theme-provider";
 import { BodyText, PageTitle } from "@/components/ui/typography";
+import { useTheme } from "./theme-provider";
 
 export function Header() {
 	const { theme, setTheme } = useTheme();
@@ -54,7 +54,7 @@ export function Header() {
 
 				<button
 					onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-					className="flex items-center justify-center w-10 h-10 rounded-md border-2 border-foreground bg-background shadow-retro hover:-translate-y-0.5 hover:shadow-retro-big active:translate-y-0 active:shadow-none transition-all"
+					className="flex items-center justify-center w-10 h-10 rounded-md border-2 border-foreground bg-background shadow-retro hover-retro-lift hover:shadow-retro-big active:translate-y-0 active:shadow-none transition-all dark:hover:bg-accent"
 				>
 					{theme === "dark" ? (
 						<Sun size={20} className="text-foreground" />

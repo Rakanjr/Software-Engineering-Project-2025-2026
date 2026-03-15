@@ -126,3 +126,12 @@
 		@apply font-sans;
 	}
 }
+@layer utilities {
+	.hover-retro-lift:hover {
+		@apply -translate-y-1;
+	}
+
+	.dark .hover-retro-lift:hover {
+		@apply translate-y-0;
+	}
+}
