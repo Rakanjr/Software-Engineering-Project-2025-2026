@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { SecondaryButton } from "@/components/ui/SecondaryButton";
 
 interface ReportModalFooterProps {
 	step: 1 | 2;
@@ -21,14 +22,10 @@ export function ReportModalFooter({
 				</PrimaryButton>
 			) : (
 				<>
-					<button
-						type="button"
-						onClick={onBack}
-						className="flex-1 flex items-center justify-center gap-2 p-3 font-bold bg-background text-foreground border-2 border-foreground rounded-md hover:bg-accent transition-colors"
-					>
+					<SecondaryButton type="button" onClick={onBack} className="flex-1">
 						<ArrowLeft className="w-5 h-5" />
 						Back
-					</button>
+					</SecondaryButton>
 					<PrimaryButton type="submit" form="report-form" className="flex-1">
 						Submit Report
 					</PrimaryButton>
