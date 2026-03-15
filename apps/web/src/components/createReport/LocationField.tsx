@@ -19,7 +19,7 @@ export function LocationField({ coords, isLoading }: LocationFieldProps) {
 				Location
 			</label>
 			<div className="flex flex-col gap-1">
-				<div className="flex items-center gap-3 p-3 rounded-md border-2 border-foreground bg-secondary/50">
+				<div className="flex items-center gap-3 p-3 rounded-md border-2 border-border bg-secondary/50">
 					{isLoading ? (
 						<Loader2 className="w-5 h-5 text-blue-600 shrink-0 animate-spin" />
 					) : (

@@ -14,7 +14,7 @@ export function ReportModalFooter({
 	onBack,
 }: ReportModalFooterProps) {
 	return (
-		<div className="p-4 border-t-2 border-foreground shrink-0 rounded-b-lg flex justify-between gap-4">
+		<div className="p-4 border-t-2 border-border shrink-0 rounded-b-lg flex justify-between gap-4">
 			{step === 1 ? (
 				<PrimaryButton type="button" onClick={onNext} className="w-full">
 					Next Step

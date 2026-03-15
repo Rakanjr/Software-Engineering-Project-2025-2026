@@ -8,7 +8,7 @@ export function Header() {
 	const [view, setView] = useState<"map" | "list">("map");
 
 	return (
-		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-foreground bg-background gap-4">
+		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-border bg-background gap-4">
 			<div className="flex flex-col w-full sm:w-auto">
 				<PageTitle className="tracking-tight text-foreground">
 					UrbanFix
@@ -19,7 +19,7 @@ export function Header() {
 			</div>
 
 			<div className="flex items-center gap-4 ml-auto">
-				<div className="flex rounded-md border-2 border-foreground overflow-hidden shadow-retro bg-background">
+				<div className="flex rounded-md border-2 border-border overflow-hidden shadow-retro bg-background">
 					<button
 						onClick={() => setView("map")}
 						className={`flex items-center gap-2 px-5 py-2 font-medium transition-colors ${
@@ -54,7 +54,7 @@ export function Header() {
 
 				<button
 					onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-					className="flex items-center justify-center w-10 h-10 rounded-md border-2 border-foreground bg-background shadow-retro hover-retro-lift hover:shadow-retro-big active:translate-y-0 active:shadow-none transition-all dark:hover:bg-accent text-foreground hover:bg-accent hover:text-accent-foreground cursor-pointer"
+					className="flex items-center justify-center w-10 h-10 rounded-md border-2 border-border bg-background shadow-retro hover-retro-lift hover:shadow-retro-big active:translate-y-0 active:shadow-none transition-all dark:hover:bg-accent text-foreground hover:bg-accent hover:text-accent-foreground cursor-pointer"
 				>
 					{theme === "dark" ? (
 						<Sun size={20} className="text-foreground" />

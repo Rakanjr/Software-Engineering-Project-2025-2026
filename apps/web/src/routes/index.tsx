@@ -60,7 +60,7 @@ function RouteComponent() {
 					<p className="mb-8 font-bold text-muted-foreground">
 						Please Sign in to use the app.
 					</p>
-					<div className="px-8 py-4 border-4 border-foreground shadow-retro-big bg-primary text-primary-foreground font-black uppercase hover-retro-lift hover:shadow-retro-big transition-all cursor-pointer dark:hover:bg-accent dark:hover:text-accent-foreground">
+					<div className="px-8 py-4 border-4 border-border shadow-retro-big bg-primary text-primary-foreground font-black uppercase hover-retro-lift hover:shadow-retro-big transition-all cursor-pointer dark:hover:bg-accent dark:hover:text-accent-foreground">
 						<SignInButton mode="modal" />
 					</div>
 				</div>
