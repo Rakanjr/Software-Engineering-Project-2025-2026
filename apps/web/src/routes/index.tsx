@@ -16,10 +16,16 @@ function RouteComponent() {
 	const [reportCoords, setReportCoords] = useState<{
 		lat: number;
 		lng: number;
+		address?: string;
 	} | null>(null);
+	const [isLoadingLocation, setIsLoadingLocation] = useState(false);
 
-	const handleOpenModal = (coords: { lat: number; lng: number } | null) => {
+	const handleOpenModal = (
+		coords: { lat: number; lng: number; address?: string } | null,
+		isLoading?: boolean,
+	) => {
 		setReportCoords(coords);
+		setIsLoadingLocation(isLoading ?? false);
 		setIsModalOpen(true);
 	};
 
@@ -36,6 +42,7 @@ function RouteComponent() {
 					{isModalOpen && (
 						<ReportModal
 							coords={reportCoords}
+							isLoading={isLoadingLocation}
 							onClose={() => {
 								setIsModalOpen(false);
 								setReportCoords(null);
@@ -53,7 +60,7 @@ function RouteComponent() {
 					<p className="mb-8 font-bold text-muted-foreground">
 						Please Sign in to use the app.
 					</p>
-					<div className="px-8 py-4 border-4 border-foreground shadow-retro-big bg-primary text-primary-foreground font-black uppercase hover-retro-lift hover:shadow-retro-big transition-all cursor-pointer dark:hover:bg-accent dark:hover:text-accent-foreground">
+					<div className="px-8 py-4 border-4 border-border shadow-retro-big bg-primary text-primary-foreground font-black uppercase hover-retro-lift hover:shadow-retro-big transition-all cursor-pointer dark:hover:bg-accent dark:hover:text-accent-foreground">
 						<SignInButton mode="modal" />
 					</div>
 				</div>

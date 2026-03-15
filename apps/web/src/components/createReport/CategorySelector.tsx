@@ -39,7 +39,7 @@ export function CategorySelector({
 							key={cat}
 							onClick={() => onSelect(cat)}
 							className={cn(
-								"flex flex-col items-center gap-2 p-3 rounded-lg border-2 border-foreground transition-all",
+								"flex flex-col items-center gap-2 p-3 rounded-lg border-2 border-border transition-all",
 								isSelected
 									? "bg-primary text-primary-foreground shadow-retro translate-y-0.5"
 									: "bg-background hover:bg-muted",

@@ -13,7 +13,7 @@ export function SecondaryButton({
 	return (
 		<button
 			className={cn(
-				"flex items-center justify-center gap-2 px-6 py-3 font-bold bg-background text-foreground border-2 border-foreground rounded-md hover:bg-accent transition-colors",
+				"flex items-center justify-center gap-2 px-6 py-3 font-bold bg-background text-foreground border-2 border-border rounded-md hover:bg-accent transition-colors",
 				className,
 			)}
 			{...props}

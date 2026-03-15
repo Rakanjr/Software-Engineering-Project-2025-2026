@@ -1,12 +1,17 @@
 import { useTheme } from "next-themes";
 import { useCallback, useMemo, useRef, useState } from "react";
-import MapGL, { GeolocateControl } from "react-map-gl/maplibre";
+import MapGL, {
+	GeolocateControl,
+	type MapLayerMouseEvent,
+	Marker,
+} from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { CATEGORY_ICONS, CATEGORY_TYPES } from "@urban-fix/config";
 import {
 	Building,
 	HelpCircle,
 	LocateFixed,
+	MapPin,
 	Plus,
 	Trash2,
 	TriangleAlert,
@@ -27,7 +32,10 @@ const iconMap: Record<string, React.ElementType> = {
 };
 
 interface MapViewProps {
-	onOpenReportModal: (coords: { lat: number; lng: number } | null) => void;
+	onOpenReportModal: (
+		coords: { lat: number; lng: number; address?: string } | null,
+		isLoading?: boolean,
+	) => void;
 }
 
 export function MapView({ onOpenReportModal }: MapViewProps) {
@@ -41,6 +49,12 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 		lat: number;
 		lng: number;
 	} | null>(null);
+
+	const [pinnedCoords, setPinnedCoords] = useState<{
+		lat: number;
+		lng: number;
+	} | null>(null);
+
 	const [isMapReady, setIsMapReady] = useState(false);
 
 	const currentMapStyle = useMemo(() => {
@@ -56,7 +70,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 	const handleGeolocate = useCallback(async (e: GeolocationPosition) => {
 		const { latitude, longitude } = e.coords;
-
+		setPinnedCoords(null);
 		setCurrentCoords({ lat: latitude, lng: longitude });
 
 		try {
@@ -65,30 +79,80 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 			);
 			const data = await response.json();
 
+			const road = data.address.road || data.address.street;
 			const city =
 				data.address.city || data.address.town || data.address.village;
-			const country = data.address.country;
 
-			if (city && country) {
-				setCurrentLocationString(`${city}, ${country}`);
+			if (road && city) {
+				setCurrentLocationString(`${road}, ${city}`);
 			}
 		} catch (error) {
 			console.error("Could not fetch city name:", error);
 		}
 	}, []);
 
-	const handleCreateReport = useCallback(() => {
-		onOpenReportModal(currentCoords);
-	}, [currentCoords, onOpenReportModal]);
+	const handleMapClick = useCallback((e: MapLayerMouseEvent) => {
+		setPinnedCoords({
+			lat: e.lngLat.lat,
+			lng: e.lngLat.lng,
+		});
+	}, []);
+
+	const handleCreateReport = useCallback(async () => {
+		const coords = pinnedCoords || currentCoords;
+
+		if (!coords) {
+			onOpenReportModal(null, false);
+			return;
+		}
+
+		if (!pinnedCoords && currentCoords && currentLocationString) {
+			onOpenReportModal(
+				{ ...currentCoords, address: currentLocationString },
+				false,
+			);
+			return;
+		}
+
+		onOpenReportModal({ ...coords, address: undefined }, true);
+
+		try {
+			const response = await fetch(
+				`https://nominatim.openstreetmap.org/reverse?lat=${coords.lat}&lon=${coords.lng}&format=json`,
+			);
+			const data = await response.json();
+
+			const road = data.address.road || data.address.street;
+			const city =
+				data.address.city || data.address.town || data.address.village;
+			const address = road && city ? `${road}, ${city}` : undefined;
+
+			onOpenReportModal({ ...coords, address }, false);
+		} catch (error) {
+			console.error("Could not fetch address:", error);
+			onOpenReportModal({ ...coords, address: undefined }, false);
+		} finally {
+		}
+	}, [pinnedCoords, currentCoords, currentLocationString, onOpenReportModal]);
+
+	const handleLocateMe = () => {
+		geoControlRef.current?.trigger();
+	};
 
 	return (
 		<div className="relative h-full w-full">
+			<div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 rounded-md bg-background/90 backdrop-blur px-4 py-2 shadow-retro border-2 border-border">
+				<p className="text-sm font-bold text-foreground">
+					Click anywhere on the map to pin an issue
+				</p>
+			</div>
+
 			<button
 				disabled={!isMapReady}
-				onClick={() => geoControlRef.current?.trigger()}
+				onClick={handleLocateMe}
 				className={cn(
 					"absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center transition-colors",
-					"border-2 rounded-md border-foreground bg-background shadow-retro hover-retro-lift hover:shadow-retro-big active:translate-y-0 active:shadow-none transition-all dark:hover:bg-accent",
+					"border-2 rounded-md border-border bg-background shadow-retro hover-retro-lift hover:shadow-retro-big active:translate-y-0 active:shadow-none transition-all dark:hover:bg-accent",
 					isMapReady &&
 						"text-foreground hover:bg-accent hover:text-accent-foreground cursor-pointer",
 					!isMapReady && "text-muted-foreground opacity-50 cursor-not-allowed",
@@ -99,24 +163,26 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 			</button>
 
 			{currentLocationString && (
-				<div className="absolute top-4 left-4 z-10 rounded-md bg-background px-3 py-2 shadow-retro border-2 border-foreground">
-					<p className="text-xs font-semibold text-foreground uppercase tracking-wider">
-						Location
-					</p>
+				<div className="absolute top-4 left-4 z-10 rounded-md bg-background px-3 py-2 shadow-retro border-2 border-border">
+					<div className="flex items-center gap-1.5 mb-0.5">
+						<MapPin className="h-3.5 w-3.5 text-foreground" />
+						<p className="text-xs font-semibold text-foreground uppercase tracking-wider">
+							Location
+						</p>
+					</div>
 					<p className="text-sm font-bold text-muted-foreground">
 						{currentLocationString}
 					</p>
 				</div>
 			)}
 
-			<div className="absolute bottom-10 left-4 z-10 rounded-md bg-background p-3 shadow-retro border-2 border-foreground flex flex-col gap-3">
-				<h3 className="text-xs font-black text-foreground uppercase tracking-wider border-b-2 border-foreground pb-2">
+			<div className="absolute bottom-10 left-4 z-10 rounded-md bg-background p-3 shadow-retro border-2 border-border flex flex-col gap-3">
+				<h3 className="text-xs font-black text-foreground uppercase tracking-wider border-b-2 border-border pb-2">
 					Issue Types
 				</h3>
 				<div className="flex flex-col gap-2">
 					{CATEGORY_TYPES.map((category) => {
 						const Icon = iconMap[CATEGORY_ICONS[category]];
-
 						return (
 							<div
 								key={category}
@@ -147,12 +213,24 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 				style={{ width: "100%", height: "100%" }}
 				mapStyle={currentMapStyle}
 				onLoad={handleMapLoad}
+				onClick={handleMapClick}
 			>
 				<GeolocateControl
 					ref={geoControlRef}
 					style={{ display: "none" }}
 					onGeolocate={handleGeolocate}
+					onError={() => {}}
 				/>
+
+				{pinnedCoords && (
+					<Marker
+						latitude={pinnedCoords.lat}
+						longitude={pinnedCoords.lng}
+						anchor="bottom"
+					>
+						<MapPin className="h-10 w-10 fill-primary stroke-foreground stroke-2" />
+					</Marker>
+				)}
 			</MapGL>
 		</div>
 	);

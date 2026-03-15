@@ -25,19 +25,19 @@ const Toaster = ({ ...props }: ToasterProps) => {
 			toastOptions={{
 				classNames: {
 					toast:
-						"group toast font-sans border-2 border-foreground bg-background text-foreground shadow-retro-big rounded-xl p-4 flex gap-3 items-center",
+						"group toast font-sans border-2 border-border bg-background text-foreground shadow-retro-big rounded-xl p-4 flex gap-3 items-center",
 					description: "text-muted-foreground font-medium",
 					actionButton:
-						"bg-primary text-primary-foreground border-2 border-foreground hover-retro-lift shadow-retro px-4 py-2 font-bold",
+						"bg-primary text-primary-foreground border-2 border-border hover-retro-lift shadow-retro px-4 py-2 font-bold",
 					cancelButton:
-						"bg-muted text-foreground border-2 border-foreground hover-retro-lift shadow-retro px-4 py-2 font-bold",
+						"bg-muted text-foreground border-2 border-border hover-retro-lift shadow-retro px-4 py-2 font-bold",
 					error:
-						"!bg-destructive/85 !text-destructive-foreground !border-foreground",
+						"!bg-destructive/85 !text-destructive-foreground !border-border",
 					success:
-						"!bg-green-500/85 !text-white !border-foreground dark:!bg-green-600/85",
+						"!bg-green-500/85 !text-white !border-border dark:!bg-green-600/85",
 					warning:
-						"!bg-yellow-400/85 !text-yellow-950 !border-foreground dark:!bg-yellow-500/85",
-					info: "!bg-blue-500/85 !text-white !border-foreground dark:!bg-blue-600/85",
+						"!bg-yellow-400/85 !text-yellow-950 !border-border dark:!bg-yellow-500/85",
+					info: "!bg-blue-500/85 !text-white !border-border dark:!bg-blue-600/85",
 				},
 			}}
 			{...props}

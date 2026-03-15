@@ -20,11 +20,12 @@ interface ReportFormData {
 }
 
 interface ReportModalProps {
-	coords: { lat: number; lng: number } | null;
+	coords: { lat: number; lng: number; address?: string } | null;
+	isLoading?: boolean;
 	onClose: () => void;
 }
 
-export function ReportModal({ coords, onClose }: ReportModalProps) {
+export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 	const [step, setStep] = useState<1 | 2>(1);
 	const [isClosing, setIsClosing] = useState(false);
 
@@ -49,7 +50,7 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 		setTimeout(() => {
 			setIsClosing(false);
 			onClose();
-		}, 200);
+		}, 150);
 	};
 
 	const handleNext = async () => {
@@ -84,7 +85,7 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 			onClick={handleClose}
 		>
 			<div
-				className={`w-full max-w-md bg-background border-2 border-foreground shadow-retro-big rounded-xl flex flex-col max-h-[90vh] duration-200 ${
+				className={`w-full max-w-md bg-background border-2 border-border shadow-retro-big rounded-xl flex flex-col max-h-[90vh] duration-200 ${
 					isClosing ? "animate-out zoom-out-95" : "animate-in zoom-in-95"
 				}`}
 				onClick={(e) => e.stopPropagation()}
@@ -130,7 +131,7 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 									<input
 										id="title"
 										{...register("title", { required: "Title is required" })}
-										className="w-full p-3 rounded-md border-2 border-foreground bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-foreground"
+										className="w-full p-3 rounded-md border-2 border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-border"
 										placeholder="E.g., Pothole on Main St"
 									/>
 									{errors.title && (
@@ -140,7 +141,7 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 									)}
 								</div>
 
-								<LocationField coords={coords} />
+								<LocationField coords={coords} isLoading={isLoading} />
 							</div>
 						)}
 
@@ -160,7 +161,7 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 										{...register("description", {
 											required: "Description is required",
 										})}
-										className="w-full p-3 rounded-md border-2 border-foreground bg-background resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+										className="w-full p-3 rounded-md border-2 border-border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-ring"
 										placeholder="Please provide details about the issue..."
 									/>
 									{errors.description && (
