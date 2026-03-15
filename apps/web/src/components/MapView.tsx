@@ -18,6 +18,9 @@ import {
 } from "lucide-react";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { cn } from "@/lib/utils";
+import { api } from "@urban-fix/backend/convex/_generated/api";
+import { useQuery } from "convex/react";
+
 
 const MAP_STYLES = {
 	light: "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json",
