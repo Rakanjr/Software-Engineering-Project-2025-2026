@@ -97,8 +97,19 @@ export const getNearbyReports = query({
 				if (distanceMeters > args.radiusMeters) return null; //to be in scope of the user
 
 				return {
-					report,
-					location,
+					//used the object necceassary
+					_id: report._id,
+					title: report.title,
+					description: report.description,
+					category: report.category,
+					status: report.status,
+					upvote_count: report.upvote_count,
+					updated_at: report.updated_at,
+					location_id: report.location_id,
+					latitude: location.latitude,
+					longitude: location.longitude,
+					address: location.address,
+					photo_url: location.photo_url,
 					distanceMeters,
 				};
 			}),
