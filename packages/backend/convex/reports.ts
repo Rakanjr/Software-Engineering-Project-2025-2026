@@ -87,9 +87,17 @@ export const getNearbyReports = query({
 
 				if (!location) return null;
 
+				const distanceMeters = haversineMeters(
+					_args.userLat,
+					_args.userLng,
+					location.latitude,
+					location.longitude,
+				);
+
 				return {
 					report,
 					location,
+					distanceMeters,
 				};
 			}),
 		);
