@@ -1,7 +1,6 @@
 import { CATEGORY_TYPES, ERRORS } from "@urban-fix/config";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { report } from "process";
 
 //converts an angle from degrees to radians since latitude and longitude are given in degrees
 function toRadians(value: number) {
