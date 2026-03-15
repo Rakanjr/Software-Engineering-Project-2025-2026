@@ -2,7 +2,6 @@ import { SignInButton } from "@clerk/clerk-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Header } from "@/components/Header";
 import { MapView } from "@/components/MapView";
 import { ReportModal } from "@/components/ReportModal";
