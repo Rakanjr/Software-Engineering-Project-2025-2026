@@ -78,7 +78,7 @@ export const getNearbyReports = query({
 		radiusMeters: v.number(), // how far out to search
 	},
 	handler: async (ctx, _args) => {
-		const reports = await ctx.db.query("reports").collect();
+		const reports = await ctx.db.query("reports").collect(); //query convex for reports and collect them and then return
 
 		return reports;
 	},
