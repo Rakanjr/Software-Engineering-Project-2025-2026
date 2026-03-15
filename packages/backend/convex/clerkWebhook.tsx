@@ -1,3 +1,5 @@
+import { ERRORS } from "@urban-fix/config";
+import { ConvexError } from "convex/values";
 import { Webhook } from "svix";
 import { internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
@@ -65,6 +67,10 @@ export const clerkWebhook = httpAction(async (ctx, request) => {
 	const primaryEmail = email_addresses?.find(
 		(e) => e.id === primary_email_address_id,
 	)?.email_address;
+
+	if (!primaryEmail) {
+		throw new ConvexError({ code: ERRORS.MISSING_USER_DATA });
+	}
 
 	console.log("Processing user.created event for:", id);
 	await ctx.runMutation(internal.users.upsertUser, {

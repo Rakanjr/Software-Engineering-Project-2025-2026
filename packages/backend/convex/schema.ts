@@ -10,7 +10,7 @@ import { v } from "convex/values";
 export default defineSchema({
 	users: defineTable({
 		clerkId: v.string(),
-		email: v.optional(v.string()),
+		email: v.string(),
 		givenName: v.string(),
 		lastName: v.optional(v.string()),
 		role: v.union(...ROLE_TYPES.map((role) => v.literal(role))),
