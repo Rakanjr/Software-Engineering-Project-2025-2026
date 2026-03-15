@@ -49,8 +49,14 @@ export function ReportModal({ coords, onClose }: ReportModalProps) {
 	};
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm animate-in fade-in duration-200 p-4">
-			<div className="w-full max-w-md bg-background border-2 border-foreground shadow-retro-big rounded-xl flex flex-col max-h-[90vh]">
+		<div
+			className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm animate-in fade-in duration-200 p-4"
+			onClick={onClose}
+		>
+			<div
+				className="w-full max-w-md bg-background border-2 border-foreground shadow-retro-big rounded-xl flex flex-col max-h-[90vh]"
+				onClick={(e) => e.stopPropagation()}
+			>
 				<ReportModalHeader step={step} onClose={onClose} />
 
 				<div className="p-4 overflow-y-auto">
