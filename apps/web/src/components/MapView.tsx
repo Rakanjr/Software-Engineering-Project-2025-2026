@@ -100,7 +100,11 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 	const handleCreateReport = useCallback(async () => {
 		const coords = pinnedCoords || currentCoords;
-		if (!coords) return;
+
+		if (!coords) {
+			onOpenReportModal(null, false);
+			return;
+		}
 
 		if (!pinnedCoords && currentCoords && currentLocationString) {
 			onOpenReportModal(
@@ -194,7 +198,6 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 			<PrimaryButton
 				onClick={handleCreateReport}
-				disabled={!pinnedCoords && !currentCoords}
 				className="absolute bottom-10 right-10 z-10"
 			>
 				<Plus className="h-5 w-5" />
