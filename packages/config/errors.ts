@@ -8,5 +8,29 @@ export const ERRORS = {
 	SERVER_ERROR: "SERVER_ERROR",
 } as const;
 
-// Create a type for your errors
-export type AppErrorCode = keyof typeof ERRORS;
+export type ConvexErrors = keyof typeof ERRORS;
+
+const ERROR_MESSAGES: Record<ConvexErrors, string> = {
+	UNAUTHENTICATED: "You must be logged in to do this.",
+	UNAUTHORIZED: "You do not have permission to perform this action.",
+	USER_NOT_FOUND: "We could not find your user profile.",
+	MISSING_USER_DATA: "Some required user information is missing.",
+	VALIDATION_ERROR: "The information provided is invalid.",
+	NOT_ADMIN: "This action requires administrator privileges.",
+	SERVER_ERROR: "An unexpected server error occurred. Please try again later.",
+};
+
+export const getMessage = (error: unknown): string => {
+	if (error instanceof Error) {
+		if (Object.values(ERRORS).includes(error.message as ConvexErrors)) {
+			return ERROR_MESSAGES[error.message as ConvexErrors];
+		}
+		return error.message;
+	}
+
+	if (typeof error === "string") {
+		return error;
+	}
+
+	return "An unknown error occurred";
+};

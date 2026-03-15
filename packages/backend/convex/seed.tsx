@@ -35,6 +35,7 @@ const REGIONS = [
 export const seedDummyData = internalMutation({
 	args: {},
 	handler: async (ctx) => {
+		console.log("Seeding...");
 		for (const region of REGIONS) {
 			const userIds: string[] = [];
 

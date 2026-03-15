@@ -11,6 +11,14 @@ export const CATEGORY_TYPES = [
 ] as const;
 export type category_type = (typeof CATEGORY_TYPES)[number];
 
+// Icon mapping for categories - to be used with lucide-react icons
+export const CATEGORY_ICONS: Record<category_type, string> = {
+	"Road/Path Hazard": "TriangleAlert",
+	Infrastructure: "Building",
+	Sanitation: "Trash2",
+	Other: "HelpCircle",
+};
+
 export const STATUS_TYPES = ["Reported", "In Progress", "Resolved"] as const;
 export type status_type = (typeof STATUS_TYPES)[number];
 

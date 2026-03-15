@@ -64,7 +64,7 @@ export const createUser = mutation({
 			throw new ConvexError({ code: ERRORS.MISSING_USER_DATA });
 		}
 
-		return await ctx.runMutation(internal.user.upsertUser, {
+		return await ctx.runMutation(internal.users.upsertUser, {
 			clerkId: identity.subject,
 			email: identity.email,
 			firstName: identity.givenName,

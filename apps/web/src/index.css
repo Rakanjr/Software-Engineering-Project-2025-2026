@@ -14,9 +14,11 @@
 	--card-foreground: oklch(0.15 0.01 95);
 	--popover: oklch(0.99 0.005 95);
 	--popover-foreground: oklch(0.15 0.01 95);
-	--primary: oklch(0.20 0.01 95);
-	--primary-foreground: oklch(0.98 0.005 95);
-	--secondary: oklch(0.92 0.02 95);
+	--primary: oklch(0.60 0.15 250);
+	--primary-foreground: oklch(0.98 0.01 250);
+	--primary-accent: oklch(0.65 0.20 250);
+    --primary-accent-foreground: oklch(0.98 0.01 250);
+    --secondary: oklch(0.92 0.02 95);
 	--secondary-foreground: oklch(0.20 0.01 95);
 	--muted: oklch(0.92 0.02 95);
 	--muted-foreground: oklch(0.55 0.01 95);
@@ -36,6 +38,7 @@
 	--sidebar-border: oklch(0.85 0.02 95);
 	--sidebar-ring: oklch(0.70 0.02 95);
 	--retro-shadow-color: var(--foreground);
+	--destructive-foreground: oklch(0.98 0.005 95);
 }
 
 .dark {
@@ -45,8 +48,10 @@
 	--card-foreground: oklch(0.95 0.01 60);
 	--popover: oklch(0.25 0.01 60);
 	--popover-foreground: oklch(0.95 0.01 60);
-	--primary: oklch(0.90 0.01 60);
-	--primary-foreground: oklch(0.20 0.01 60);
+	--primary: oklch(0.75 0.14 250);
+	--primary-foreground: oklch(0.20 0.04 250);
+	--primary-accent: oklch(0.80 0.18 250);
+    --primary-accent-foreground: oklch(0.20 0.04 250);
 	--secondary: oklch(0.30 0.01 60);
 	--secondary-foreground: oklch(0.95 0.01 60);
 	--muted: oklch(0.30 0.01 60);
@@ -66,6 +71,7 @@
 	--sidebar-border: oklch(0.35 0.01 60);
 	--sidebar-ring: oklch(0.50 0.01 60);
 	--retro-shadow-color: transparent;
+	--destructive-foreground: oklch(0.20 0.01 60);
 }
 
 @theme inline {
@@ -95,6 +101,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-accent: var(--primary-accent);
+  --color-primary-accent-foreground: var(--primary-accent-foreground);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -110,6 +118,8 @@
   --radius-4xl: calc(var(--radius) + 16px);
   --shadow-retro: 2px 2px 0px var(--retro-shadow-color);
   --shadow-retro-big: 4px 4px 0px var(--retro-shadow-color);
+  --shadow-retro-accent: 4px 4px 0px var(--retro-shadow-color);
+  --color-destructive-foreground: var(--destructive-foreground);
 }
 
 @layer base {
@@ -121,5 +131,14 @@
 	}
 	html {
 		@apply font-sans;
+	}
+}
+@layer utilities {
+	.hover-retro-lift:hover {
+		@apply -translate-y-1;
+	}
+
+	.dark .hover-retro-lift:hover {
+		@apply translate-y-0;
 	}
 }
