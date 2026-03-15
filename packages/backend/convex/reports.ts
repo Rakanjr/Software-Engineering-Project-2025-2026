@@ -77,7 +77,9 @@ export const getNearbyReports = query({
 		userLng: v.number(), //where the user is
 		radiusMeters: v.number(), // how far out to search
 	},
-	handler: async (_ctx, _args) => {
-		return [];
+	handler: async (ctx, _args) => {
+		const reports = await ctx.db.query("reports").collect();
+
+		return reports;
 	},
 });
