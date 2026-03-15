@@ -2,13 +2,28 @@ import { useTheme } from "next-themes";
 import { useCallback, useMemo, useRef, useState } from "react";
 import MapGL, { GeolocateControl } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { LocateFixed, Plus } from "lucide-react";
+import { CATEGORY_ICONS, CATEGORY_TYPES } from "@urban-fix/config";
+import {
+	Building,
+	HelpCircle,
+	LocateFixed,
+	Plus,
+	Trash2,
+	TriangleAlert,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const MAP_STYLES = {
 	light: "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json",
 	dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
 } as const;
+
+const iconMap: Record<string, React.ElementType> = {
+	TriangleAlert,
+	Building,
+	Trash2,
+	HelpCircle,
+};
 
 interface MapViewProps {
 	onOpenReportModal: (coords: { lat: number; lng: number } | null) => void;
@@ -72,7 +87,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 				onClick={() => geoControlRef.current?.trigger()}
 				className={cn(
 					"absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center transition-colors",
-					"border-2 border-foreground shadow-retro rounded-md bg-background",
+					"border-2 rounded-md border-foreground bg-background shadow-retro hover-retro-lift hover:shadow-retro-big active:translate-y-0 active:shadow-none transition-all dark:hover:bg-accent",
 					isMapReady &&
 						"text-foreground hover:bg-accent hover:text-accent-foreground cursor-pointer",
 					!isMapReady && "text-muted-foreground opacity-50 cursor-not-allowed",
@@ -93,9 +108,30 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 				</div>
 			)}
 
+			<div className="absolute bottom-10 left-4 z-10 rounded-md bg-background p-3 shadow-retro border-2 border-foreground flex flex-col gap-3">
+				<h3 className="text-xs font-black text-foreground uppercase tracking-wider border-b-2 border-foreground pb-2">
+					Issue Types
+				</h3>
+				<div className="flex flex-col gap-2">
+					{CATEGORY_TYPES.map((category) => {
+						const Icon = iconMap[CATEGORY_ICONS[category]];
+
+						return (
+							<div
+								key={category}
+								className="flex items-center gap-2 text-foreground"
+							>
+								{Icon && <Icon className="h-4 w-4" />}
+								<span className="text-sm font-bold">{category}</span>
+							</div>
+						);
+					})}
+				</div>
+			</div>
+
 			<button
 				onClick={handleCreateReport}
-				className="absolute bottom-1/14 right-10 z-10 flex items-center gap-2 px-6 py-3 font-bold transition-all rounded-md border-2 border-foreground bg-primary text-primary-foreground shadow-retro-big cursor-pointer hover:-translate-y-1 hover:shadow-[6px_6px_0px_var(--retro-shadow-color)]"
+				className="absolute bottom-10 right-10 z-10 flex items-center gap-2 px-6 py-3 font-bold bg-primary text-primary-foreground rounded-md border-2 border-foreground shadow-retro hover-retro-lift hover:shadow-retro-accent active:translate-y-0 active:shadow-none transition-all hover:bg-primary-accent hover:text-primary-accent-foreground cursor-pointer"
 			>
 				<Plus className="h-5 w-5" />
 				Create Report

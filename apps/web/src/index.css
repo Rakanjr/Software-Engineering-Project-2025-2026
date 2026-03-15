@@ -16,6 +16,8 @@
 	--popover-foreground: oklch(0.15 0.01 95);
 	--primary: oklch(0.60 0.15 250);
 	--primary-foreground: oklch(0.98 0.01 250);
+	--primary-accent: oklch(0.65 0.20 250);
+    --primary-accent-foreground: oklch(0.98 0.01 250);
     --secondary: oklch(0.92 0.02 95);
 	--secondary-foreground: oklch(0.20 0.01 95);
 	--muted: oklch(0.92 0.02 95);
@@ -48,6 +50,8 @@
 	--popover-foreground: oklch(0.95 0.01 60);
 	--primary: oklch(0.75 0.14 250);
 	--primary-foreground: oklch(0.20 0.04 250);
+	--primary-accent: oklch(0.80 0.18 250);
+    --primary-accent-foreground: oklch(0.20 0.04 250);
 	--secondary: oklch(0.30 0.01 60);
 	--secondary-foreground: oklch(0.95 0.01 60);
 	--muted: oklch(0.30 0.01 60);
@@ -97,6 +101,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-accent: var(--primary-accent);
+  --color-primary-accent-foreground: var(--primary-accent-foreground);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -112,6 +118,7 @@
   --radius-4xl: calc(var(--radius) + 16px);
   --shadow-retro: 2px 2px 0px var(--retro-shadow-color);
   --shadow-retro-big: 4px 4px 0px var(--retro-shadow-color);
+  --shadow-retro-accent: 4px 4px 0px var(--retro-shadow-color);
   --color-destructive-foreground: var(--destructive-foreground);
 }
 

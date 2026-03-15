@@ -47,7 +47,7 @@ function RootComponent() {
 					<Toaster position="bottom-center" />
 				</div>
 			</ThemeProvider>
-			<TanStackRouterDevtools position="bottom-left" />
+			{/*<TanStackRouterDevtools position="bottom-left" />*/}
 		</>
 	);
 }
