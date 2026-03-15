@@ -50,7 +50,7 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 		setTimeout(() => {
 			setIsClosing(false);
 			onClose();
-		}, 200);
+		}, 150);
 	};
 
 	const handleNext = async () => {
