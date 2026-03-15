@@ -78,7 +78,7 @@ export const getNearbyReports = query({
 		userLng: v.number(), //where the user is
 		radiusMeters: v.number(), // how far out to search
 	},
-	handler: async (ctx, _args) => {
+	handler: async (ctx, args) => {
 		const reports = await ctx.db.query("reports").collect(); //query convex for reports and collect them
 
 		const reportsWithLocations = await Promise.all(
@@ -88,8 +88,8 @@ export const getNearbyReports = query({
 				if (!location) return null;
 
 				const distanceMeters = haversineMeters(
-					_args.userLat,
-					_args.userLng,
+					args.userLat,
+					args.userLng,
 					location.latitude,
 					location.longitude,
 				);
