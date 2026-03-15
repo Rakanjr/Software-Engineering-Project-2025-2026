@@ -36,6 +36,7 @@
 	--sidebar-border: oklch(0.85 0.02 95);
 	--sidebar-ring: oklch(0.70 0.02 95);
 	--retro-shadow-color: var(--foreground);
+	--destructive-foreground: oklch(0.98 0.005 95);
 }
 
 .dark {
@@ -66,6 +67,7 @@
 	--sidebar-border: oklch(0.35 0.01 60);
 	--sidebar-ring: oklch(0.50 0.01 60);
 	--retro-shadow-color: transparent;
+	--destructive-foreground: oklch(0.20 0.01 60);
 }
 
 @theme inline {
@@ -110,6 +112,7 @@
   --radius-4xl: calc(var(--radius) + 16px);
   --shadow-retro: 2px 2px 0px var(--retro-shadow-color);
   --shadow-retro-big: 4px 4px 0px var(--retro-shadow-color);
+  --color-destructive-foreground: var(--destructive-foreground);
 }
 
 @layer base {
