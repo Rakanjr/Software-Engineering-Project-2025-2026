@@ -94,6 +94,8 @@ export const getNearbyReports = query({
 					location.longitude,
 				);
 
+				if (distanceMeters > args.radiusMeters) return null; //to be in scope of the user
+
 				return {
 					report,
 					location,
