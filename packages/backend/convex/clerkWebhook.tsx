@@ -53,7 +53,7 @@ export const clerkWebhook = httpAction(async (ctx, request) => {
 	} = event.data;
 
 	if (event.type === "user.deleted") {
-		await ctx.runMutation(internal.user.deleteClerkUser, {
+		await ctx.runMutation(internal.users.deleteClerkUser, {
 			clerkId: id,
 		});
 		return new Response(null, { status: 200 });
@@ -67,7 +67,7 @@ export const clerkWebhook = httpAction(async (ctx, request) => {
 	)?.email_address;
 
 	console.log("Processing user.created event for:", id);
-	await ctx.runMutation(internal.user.upsertUser, {
+	await ctx.runMutation(internal.users.upsertUser, {
 		clerkId: id,
 		email: primaryEmail,
 		firstName: first_name,
