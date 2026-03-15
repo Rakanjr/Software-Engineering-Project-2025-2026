@@ -60,6 +60,18 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 	const [isMapReady, setIsMapReady] = useState(false);
 
+	const nearbyReports = useQuery(
+		api.reports.getNearbyReports,
+		currentCoords
+			? 	{
+					userLat: currentCoords.lat,
+					userLng: currentCoords.lng,
+					radiusMeters: 3000,
+				}
+			: "skip",
+		
+	)
+
 	const currentMapStyle = useMemo(() => {
 		return resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light;
 	}, [resolvedTheme]);
