@@ -119,3 +119,4 @@ export const getNearbyReports = query({
 			.sort((a, b) => a.distanceMeters - b.distanceMeters); //sorts the closest reports first then the farther ones
 	},
 });
+//
