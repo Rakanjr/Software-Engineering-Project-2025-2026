@@ -243,6 +243,29 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 						<MapPin className="h-10 w-10 fill-primary stroke-foreground stroke-2" />
 					</Marker>
 				)}
+				{nearbyReports?.map((report) => {
+					const iconName = CATEGORY_ICONS[report.category];
+					const IconComponent = iconMap[iconName] || MapPin;
+
+					return (
+						<Marker
+							key={report._id}
+							latitude={report.latitude}
+							longitude={report.longitude}
+							anchor="bottom"
+							onClick={(e) => {
+								e.originalEvent.stopPropagation();
+								console.log("Clicked report:", report.title);
+							}}
+						>
+							<div className="relative cursor-pointer group after:absolute after:-inset-4 after:content-['']">
+								<div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-background shadow-retro transition-transform group-hover:-translate-y-1 group-hover:bg-accent group-hover:shadow-retro-big">
+									<IconComponent className="h-5 w-5 text-foreground group-hover:text-accent-foreground" />
+								</div>
+							</div>
+						</Marker>
+					);
+				})}
 			</MapGL>
 		</div>
 	);
