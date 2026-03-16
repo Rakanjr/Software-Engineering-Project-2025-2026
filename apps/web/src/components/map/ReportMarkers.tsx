@@ -38,7 +38,7 @@ export function ReportMarkers({ reports }: ReportMarkersProps) {
 							console.log("Clicked report:", report.title);
 						}}
 					>
-						<div className="relative cursor-pointer group after:absolute after:-inset-4 after:content-['']">
+						<div className="relative cursor-pointer group after:absolute after:-inset-2 after:content-['']">
 							<div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-background shadow-retro transition-transform group-hover:-translate-y-1 group-hover:bg-accent group-hover:shadow-retro-big">
 								<IconComponent className="h-5 w-5 text-foreground group-hover:text-accent-foreground" />
 							</div>
