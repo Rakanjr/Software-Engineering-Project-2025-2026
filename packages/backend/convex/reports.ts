@@ -1,12 +1,10 @@
 import {
 	CATEGORY_TYPES,
-	DEGREE_OFFSET,
 	ERRORS,
 	METERS_PER_DEGREE,
-	RADIUS_METERS,
 	type ReportWithLocationType,
 } from "@urban-fix/config";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { haversineMeters, toRadians } from "./helpers";
 
@@ -56,14 +54,21 @@ export const getNearbyReports = query({
 	args: {
 		userLat: v.number(),
 		userLng: v.number(),
+		zoom: v.number(),
 	},
 	handler: async (ctx, args) => {
-		const latMin = args.userLat - DEGREE_OFFSET;
-		const latMax = args.userLat + DEGREE_OFFSET;
+		if (args.zoom < 6) throw new ConvexError({ code: ERRORS.INVALID_ARGUMENT });
 
-		// longitude shrinks as you get closer to the poles, so we adjust with cosine
+		let radiusMeters = 40000 / 2 ** (args.zoom - 10);
+
+		radiusMeters = Math.max(200, radiusMeters);
+
+		const latOffset = radiusMeters / METERS_PER_DEGREE;
+		const latMin = args.userLat - latOffset;
+		const latMax = args.userLat + latOffset;
+
 		const lngOffset =
-			RADIUS_METERS / (METERS_PER_DEGREE * Math.cos(toRadians(args.userLat)));
+			radiusMeters / (METERS_PER_DEGREE * Math.cos(toRadians(args.userLat)));
 		const lngMin = args.userLng - lngOffset;
 		const lngMax = args.userLng + lngOffset;
 
@@ -77,18 +82,18 @@ export const getNearbyReports = query({
 
 		// filter in-memory by Longitude and exact Haversine distance
 		const validLocations = [];
-		for (const loc of roughLocations) {
-			if (loc.longitude < lngMin || loc.longitude > lngMax) continue;
+		for (const location of roughLocations) {
+			if (location.longitude < lngMin || location.longitude > lngMax) continue;
 
 			const distanceMeters = haversineMeters(
 				args.userLat,
 				args.userLng,
-				loc.latitude,
-				loc.longitude,
+				location.latitude,
+				location.longitude,
 			);
 
-			if (distanceMeters <= RADIUS_METERS) {
-				validLocations.push({ ...loc, distanceMeters });
+			if (distanceMeters <= radiusMeters) {
+				validLocations.push({ ...location, distanceMeters });
 			}
 		}
 

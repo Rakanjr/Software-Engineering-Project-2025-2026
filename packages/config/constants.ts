@@ -1,3 +1,1 @@
-export const RADIUS_METERS = 5000;
-export const DEGREE_OFFSET = RADIUS_METERS / 111320;
 export const METERS_PER_DEGREE = 111320;

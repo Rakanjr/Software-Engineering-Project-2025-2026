@@ -45,7 +45,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 	const { resolvedTheme } = useTheme();
 	const geoControlRef = useRef<maplibregl.GeolocateControl>(null);
 
-	// zoom 12 is roughly neighborhood-level. anything lower is city/country level.
+	// zoom 12 is roughly neighborhood-level (~10km radius). anything lower is city/country level.
 	const MIN_ZOOM_LEVEL = 12;
 
 	const [queryArea, setQueryArea] = useState<{
@@ -75,6 +75,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 			? {
 					userLat: queryArea.lat,
 					userLng: queryArea.lng,
+					zoom: queryArea.zoom,
 				}
 			: "skip",
 	);
