@@ -4,6 +4,7 @@ import MapGL, {
 	GeolocateControl,
 	type MapLayerMouseEvent,
 	Marker,
+	type ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { api } from "@urban-fix/backend/convex/_generated/api";
@@ -44,6 +45,15 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 	const { resolvedTheme } = useTheme();
 	const geoControlRef = useRef<maplibregl.GeolocateControl>(null);
 
+	// zoom 12 is roughly neighborhood-level. anything lower is city/country level.
+	const MIN_ZOOM_LEVEL = 12;
+
+	const [queryArea, setQueryArea] = useState<{
+		lat: number;
+		lng: number;
+		zoom: number;
+	} | null>(null);
+
 	const [currentLocationString, setCurrentLocationString] = useState<
 		string | null
 	>(null);
@@ -61,10 +71,10 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 	const nearbyReports = useQuery(
 		api.reports.getNearbyReports,
-		currentCoords
+		queryArea && queryArea.zoom >= MIN_ZOOM_LEVEL
 			? {
-					userLat: currentCoords.lat,
-					userLng: currentCoords.lng,
+					userLat: queryArea.lat,
+					userLng: queryArea.lng,
 				}
 			: "skip",
 	);
@@ -72,6 +82,14 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 	const currentMapStyle = useMemo(() => {
 		return resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light;
 	}, [resolvedTheme]);
+
+	const handleMapMoveEnd = useCallback((e: ViewStateChangeEvent) => {
+		setQueryArea({
+			lat: e.viewState.latitude,
+			lng: e.viewState.longitude,
+			zoom: e.viewState.zoom,
+		});
+	}, []);
 
 	const handleMapLoad = useCallback(() => {
 		if (geoControlRef.current) {
@@ -159,6 +177,12 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 				</p>
 			</div>
 
+			{queryArea && queryArea.zoom < MIN_ZOOM_LEVEL && (
+				<div className="absolute top-16 left-1/2 -translate-x-1/2 z-10 rounded-md bg-destructive px-4 py-2 shadow-retro text-destructive-foreground font-bold border-2 border-border text-sm">
+					Zoom in to see local reports
+				</div>
+			)}
+
 			<button
 				disabled={!isMapReady}
 				onClick={handleLocateMe}
@@ -224,7 +248,15 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 				}}
 				style={{ width: "100%", height: "100%" }}
 				mapStyle={currentMapStyle}
-				onLoad={handleMapLoad}
+				onLoad={(e) => {
+					handleMapLoad();
+					setQueryArea({
+						lat: e.target.getCenter().lat,
+						lng: e.target.getCenter().lng,
+						zoom: e.target.getZoom(),
+					});
+				}}
+				onMoveEnd={handleMapMoveEnd}
 				onClick={handleMapClick}
 			>
 				<GeolocateControl
