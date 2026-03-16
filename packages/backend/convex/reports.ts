@@ -2,6 +2,8 @@ import {
 	CATEGORY_TYPES,
 	ERRORS,
 	METERS_PER_DEGREE,
+	MIN_DISTANCE_REPORT_DETECTION_METERS,
+	MIN_ZOOM_LEVEL,
 	type ReportWithLocationType,
 } from "@urban-fix/config";
 import { ConvexError, v } from "convex/values";
@@ -57,11 +59,12 @@ export const getNearbyReports = query({
 		zoom: v.number(),
 	},
 	handler: async (ctx, args) => {
-		if (args.zoom < 6) throw new ConvexError({ code: ERRORS.INVALID_ARGUMENT });
+		if (args.zoom < MIN_ZOOM_LEVEL)
+			throw new ConvexError({ code: ERRORS.INVALID_ARGUMENT });
 
 		let radiusMeters = 40000 / 2 ** (args.zoom - 10);
 
-		radiusMeters = Math.max(200, radiusMeters);
+		radiusMeters = Math.max(MIN_DISTANCE_REPORT_DETECTION_METERS, radiusMeters);
 
 		const latOffset = radiusMeters / METERS_PER_DEGREE;
 		const latMin = args.userLat - latOffset;
