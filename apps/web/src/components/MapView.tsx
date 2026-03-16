@@ -22,9 +22,11 @@ import {
 	Plus,
 	Trash2,
 	TriangleAlert,
+	X,
 } from "lucide-react";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { cn } from "@/lib/utils";
+import { SecondaryButton } from "./ui/SecondaryButton";
 
 const MAP_STYLES = {
 	light: "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json",
@@ -248,13 +250,23 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 				</div>
 			</div>
 
-			<PrimaryButton
-				onClick={handleCreateReport}
-				className="absolute bottom-10 right-10 z-10"
-			>
-				<Plus className="h-5 w-5" />
-				Create Report
-			</PrimaryButton>
+			<div className="absolute bottom-10 right-6 z-10 flex gap-4">
+				{/* Only show this button if the user has manually dropped a pin */}
+				{pinnedCoords && (
+					<SecondaryButton
+						onClick={() => setPinnedCoords(null)}
+						className="flex items-center gap-2 shadow-retro border-border transition-all hover:-translate-y-1 hover:shadow-retro-big active:translate-y-0 active:shadow-none dark:hover:bg-accent"
+					>
+						<X className="h-5 w-5" />
+						Clear Pin
+					</SecondaryButton>
+				)}
+
+				<PrimaryButton onClick={handleCreateReport}>
+					<Plus className="h-5 w-5" />
+					Create Report
+				</PrimaryButton>
+			</div>
 
 			<MapGL
 				initialViewState={{
