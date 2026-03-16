@@ -6,6 +6,7 @@ export const ERRORS = {
 	VALIDATION_ERROR: "VALIDATION_ERROR",
 	NOT_ADMIN: "NOT_ADMIN",
 	SERVER_ERROR: "SERVER_ERROR",
+	INVALID_ARGUMENT: "INVALID_ARGUMENT",
 } as const;
 
 export type ConvexErrors = keyof typeof ERRORS;
@@ -18,6 +19,7 @@ const ERROR_MESSAGES: Record<ConvexErrors, string> = {
 	VALIDATION_ERROR: "The information provided is invalid.",
 	NOT_ADMIN: "This action requires administrator privileges.",
 	SERVER_ERROR: "An unexpected server error occurred. Please try again later.",
+	INVALID_ARGUMENT: "The provided input is invalid.",
 };
 
 export const getMessage = (error: unknown): string => {
