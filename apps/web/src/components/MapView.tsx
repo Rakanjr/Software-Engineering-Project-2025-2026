@@ -1,5 +1,5 @@
 import { useTheme } from "next-themes";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import MapGL, {
 	GeolocateControl,
 	type MapLayerMouseEvent,
@@ -44,6 +44,11 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 	const displayedReports = useNearbyReports(queryArea);
 
+	const[activeReport, setActiveReport] = useState< 
+		(import("@urban-fix/config").ReportWithLocationType | null)
+	>(null);
+
+
 	const currentMapStyle = useMemo(() => {
 		return resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light;
 	}, [resolvedTheme]);
@@ -87,6 +92,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 	const handleMapClick = useCallback(
 		(e: MapLayerMouseEvent) => {
+			setActiveReport(null);
 			setPinnedCoords({
 				lat: e.lngLat.lat,
 				lng: e.lngLat.lng,
@@ -140,6 +146,20 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 				currentLocationString={currentLocationString}
 			/>
 
+			{activeReport && (
+				<div className="absolute top-20 right-4 z-10 max-w-xs rounded-md border-2 border-border bg-background p-3 shadow-retro-big">
+					<p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+						{activeReport.category}
+					</p>
+					<h3 className="text-sm font-bold text-foreground">
+						{activeReport.title}
+					</h3>
+					<p className="mt-2 inline-flex rounded-md border-2 border-border bg-accent px-2 py-1 text-xs font-bold text-accent-foreground">
+						{activeReport.status}
+					</p>
+				</div>
+			)}
+
 			<MapLocateButton
 				isMapReady={isMapReady && !!currentCoords}
 				onClick={handleLocateMe}
@@ -189,7 +209,11 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 					</Marker>
 				)}
 
-				<ReportMarkers reports={displayedReports} />
+				<ReportMarkers 
+				reports={displayedReports}
+				onReportHover={setActiveReport}
+				onReportClick={setActiveReport} 
+				/>
 			</MapGL>
 		</div>
 	);
