@@ -140,7 +140,10 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 				currentLocationString={currentLocationString}
 			/>
 
-			<MapLocateButton isMapReady={isMapReady} onClick={handleLocateMe} />
+			<MapLocateButton
+				isMapReady={isMapReady && !!currentCoords}
+				onClick={handleLocateMe}
+			/>
 
 			<MapLegend />
 
