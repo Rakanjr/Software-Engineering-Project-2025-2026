@@ -1,5 +1,5 @@
 import { useTheme } from "next-themes";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MapGL, {
 	GeolocateControl,
 	type MapLayerMouseEvent,
@@ -8,7 +8,11 @@ import MapGL, {
 } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { api } from "@urban-fix/backend/convex/_generated/api";
-import { CATEGORY_ICONS, CATEGORY_TYPES } from "@urban-fix/config";
+import {
+	CATEGORY_ICONS,
+	CATEGORY_TYPES,
+	type ReportWithLocationType,
+} from "@urban-fix/config";
 import { useQuery } from "convex/react";
 import {
 	Building,
@@ -69,7 +73,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 	const [isMapReady, setIsMapReady] = useState(false);
 
-	const nearbyReports = useQuery(
+	const rawNearbyReports = useQuery(
 		api.reports.getNearbyReports,
 		queryArea && queryArea.zoom >= MIN_ZOOM_LEVEL
 			? {
@@ -79,6 +83,17 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 				}
 			: "skip",
 	);
+
+	const [displayedReports, setDisplayedReports] = useState<
+		ReportWithLocationType[]
+	>([]);
+
+	// this fixes the report flashing problem, it retains passed reports until a new one is recived, never setting the reports to undefined.
+	useEffect(() => {
+		if (rawNearbyReports !== undefined) {
+			setDisplayedReports(rawNearbyReports);
+		}
+	}, [rawNearbyReports]);
 
 	const currentMapStyle = useMemo(() => {
 		return resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light;
@@ -276,7 +291,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 						<MapPin className="h-10 w-10 fill-primary stroke-foreground stroke-2" />
 					</Marker>
 				)}
-				{nearbyReports?.map((report) => {
+				{displayedReports?.map((report) => {
 					const iconName = CATEGORY_ICONS[report.category];
 					const IconComponent = iconMap[iconName] || MapPin;
 
