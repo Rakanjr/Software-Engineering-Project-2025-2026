@@ -1,33 +1,14 @@
-import { CATEGORY_TYPES, ERRORS } from "@urban-fix/config";
+import {
+	CATEGORY_TYPES,
+	DEGREE_OFFSET,
+	ERRORS,
+	METERS_PER_DEGREE,
+	RADIUS_METERS,
+	type ReportWithLocationType,
+} from "@urban-fix/config";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-
-//converts an angle from degrees to radians since latitude and longitude are given in degrees
-function toRadians(value: number) {
-	return (value * Math.PI) / 180;
-}
-
-//Haversine formula https://stackoverflow.com/questions/27928/calculate-distance-between-two-latitude-longitude-points-haversine-formula
-function haversineMeters(
-	lat1: number,
-	lng1: number,
-	lat2: number,
-	lng2: number,
-) {
-	const R = 6371000; //earths radius in m
-	const dLat = toRadians(lat2 - lat1);
-	const dLng = toRadians(lng2 - lng1);
-
-	const a =
-		Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-		Math.cos(toRadians(lat1)) *
-			Math.cos(toRadians(lat2)) *
-			Math.sin(dLng / 2) *
-			Math.sin(dLng / 2);
-
-	const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-	return R * c;
-}
+import { haversineMeters, toRadians } from "./helpers";
 
 export const createReport = mutation({
 	args: {
@@ -73,50 +54,68 @@ export const createReport = mutation({
 
 export const getNearbyReports = query({
 	args: {
-		userLat: v.number(), //
-		userLng: v.number(), //where the user is
-		radiusMeters: v.number(), // how far out to search
+		userLat: v.number(),
+		userLng: v.number(),
 	},
 	handler: async (ctx, args) => {
-		const reports = await ctx.db.query("reports").collect(); //query convex for reports and collect them
+		const latMin = args.userLat - DEGREE_OFFSET;
+		const latMax = args.userLat + DEGREE_OFFSET;
 
-		const reportsWithLocations = await Promise.all(
-			reports.map(async (report) => {
-				const location = await ctx.db.get(report.location_id);
+		// longitude shrinks as you get closer to the poles, so we adjust with cosine
+		const lngOffset =
+			RADIUS_METERS / (METERS_PER_DEGREE * Math.cos(toRadians(args.userLat)));
+		const lngMin = args.userLng - lngOffset;
+		const lngMax = args.userLng + lngOffset;
 
-				if (!location) return null;
+		// query locations within the Latitude Bounding Box (to minimize the amount of reports in the memory)
+		const roughLocations = await ctx.db
+			.query("locations")
+			.withIndex("by_latitude", (q) =>
+				q.gte("latitude", latMin).lte("latitude", latMax),
+			)
+			.collect();
 
-				const distanceMeters = haversineMeters(
-					args.userLat,
-					args.userLng,
-					location.latitude,
-					location.longitude,
-				);
+		// filter in-memory by Longitude and exact Haversine distance
+		const validLocations = [];
+		for (const loc of roughLocations) {
+			if (loc.longitude < lngMin || loc.longitude > lngMax) continue;
 
-				if (distanceMeters > args.radiusMeters) return null; //to be in scope of the user
+			const distanceMeters = haversineMeters(
+				args.userLat,
+				args.userLng,
+				loc.latitude,
+				loc.longitude,
+			);
 
-				return {
-					//used the object necceassary
-					_id: report._id,
-					title: report.title,
-					description: report.description,
-					category: report.category,
-					status: report.status,
-					upvote_count: report.upvote_count,
-					updated_at: report.updated_at,
-					location_id: report.location_id,
-					latitude: location.latitude,
-					longitude: location.longitude,
-					address: location.address,
-					photo_url: location.photo_url,
-					distanceMeters,
-				};
+			if (distanceMeters <= RADIUS_METERS) {
+				validLocations.push({ ...loc, distanceMeters });
+			}
+		}
+
+		const reportsWithLocations: ReportWithLocationType[] = [];
+
+		await Promise.all(
+			validLocations.map(async (loc) => {
+				const localReports = await ctx.db
+					.query("reports")
+					.withIndex("by_location_id", (q) => q.eq("location_id", loc._id))
+					.collect();
+
+				for (const report of localReports) {
+					reportsWithLocations.push({
+						...report,
+						latitude: loc.latitude,
+						longitude: loc.longitude,
+						address: loc.address,
+						photo_url: loc.photo_url,
+						distanceMeters: loc.distanceMeters,
+					});
+				}
 			}),
 		);
 
-		return reportsWithLocations
-			.filter((item) => item !== null)
-			.sort((a, b) => a.distanceMeters - b.distanceMeters); //sorts the closest reports first then the farther ones
+		return reportsWithLocations.sort(
+			(a, b) => a.distanceMeters - b.distanceMeters,
+		);
 	},
 });
-//

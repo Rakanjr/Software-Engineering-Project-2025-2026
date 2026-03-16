@@ -1,3 +1,6 @@
+import type { Doc } from "../backend/convex/_generated/dataModel";
+
+export * from "./constants";
 export * from "./errors";
 
 export const ROLE_TYPES = ["manager", "user"] as const;
@@ -28,3 +31,8 @@ export const NOTIFICATION_TYPES = [
 	"UPVOTE_MILESTONE",
 ] as const;
 export type notification_type = (typeof NOTIFICATION_TYPES)[number];
+
+export type ReportWithLocationType = Doc<"reports"> &
+	Omit<Doc<"locations">, "_id" | "_creationTime"> & {
+		distanceMeters: number;
+	};

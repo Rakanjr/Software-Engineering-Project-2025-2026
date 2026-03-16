@@ -6,7 +6,9 @@ import MapGL, {
 	Marker,
 } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { api } from "@urban-fix/backend/convex/_generated/api";
 import { CATEGORY_ICONS, CATEGORY_TYPES } from "@urban-fix/config";
+import { useQuery } from "convex/react";
 import {
 	Building,
 	HelpCircle,
@@ -18,9 +20,6 @@ import {
 } from "lucide-react";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { cn } from "@/lib/utils";
-import { api } from "@urban-fix/backend/convex/_generated/api";
-import { useQuery } from "convex/react";
-
 
 const MAP_STYLES = {
 	light: "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json",
@@ -63,14 +62,12 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 	const nearbyReports = useQuery(
 		api.reports.getNearbyReports,
 		currentCoords
-			? 	{
+			? {
 					userLat: currentCoords.lat,
 					userLng: currentCoords.lng,
-					radiusMeters: 3000,
 				}
 			: "skip",
-		
-	)
+	);
 
 	const currentMapStyle = useMemo(() => {
 		return resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light;
