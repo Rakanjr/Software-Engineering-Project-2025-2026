@@ -41,10 +41,14 @@ export const seedDummyData = internalMutation({
 
 			// create 10 users
 			for (let i = 0; i < 10; i++) {
+				const firstName = faker.person.firstName();
+				const lastName = faker.person.lastName();
+
 				const id = await ctx.db.insert("users", {
 					clerkId: `dummy_clerk_${region.name.replace(/\s+/g, "_")}_${Date.now()}_${i}`,
-					givenName: faker.person.firstName(),
-					lastName: faker.person.lastName(),
+					givenName: firstName,
+					lastName: lastName,
+					email: faker.internet.email({ firstName, lastName }),
 					role: ROLE_TYPES[0],
 				});
 				userIds.push(id);

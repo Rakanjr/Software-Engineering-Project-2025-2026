@@ -7,7 +7,7 @@ import { internalMutation, mutation } from "./_generated/server";
 export const upsertUser = internalMutation({
 	args: {
 		clerkId: v.string(),
-		email: v.optional(v.string()),
+		email: v.string(),
 		firstName: v.string(),
 		lastName: v.optional(v.string()),
 		imageUrl: v.optional(v.string()),
@@ -60,7 +60,7 @@ export const createUser = mutation({
 		const identity = await ctx.auth.getUserIdentity();
 		if (!identity) throw new ConvexError({ code: ERRORS.UNAUTHENTICATED });
 
-		if (!identity.givenName) {
+		if (!identity.givenName || !identity.email) {
 			throw new ConvexError({ code: ERRORS.MISSING_USER_DATA });
 		}
 
