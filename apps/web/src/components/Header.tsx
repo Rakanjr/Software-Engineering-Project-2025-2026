@@ -4,27 +4,11 @@ import { useTheme } from "./theme-provider";
 import { BodyText, PageTitle } from "./ui/Typography";
 import { RetroIconButton } from "./ui/RetroIconButton";
 import DropDown from "./ui/dropdown";
+import AccountButton from "./ui/AccountButton";
 
 export function Header() {
-	const { theme, setTheme } = useTheme();
 	const [view, setView] = useState<"map" | "list">("map");
-	const [open, setOpen] = useState(false);
-	const items = [
-		theme === "dark"
-		? {
-			label: "Light Mode",
-			icon: <Sun size ={20}/>
-		}
-		: {
-			label: "Dark Mode",
-			icon: <Moon size={20}/>
-		},
-		{label: "Settings", icon:<Settings size={20}/>},
-		{label: "Help & Support", icon:<Question size ={20}/>},
-		{label: "Logout", icon:<LogOut size={20}/>}
-				];
-
-
+	
 	return (
 		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-border bg-background gap-4">
 			<div className="flex flex-col w-full sm:w-auto">
@@ -71,48 +55,8 @@ export function Header() {
 				</div>
 
 {/* ! changing dark theme button to a drop down for user settings */}
-
-
-				<div className="relative">
-					<RetroIconButton
-						onClick={() => setOpen(!open)}
-						aria-label="Open settings"
-					>
-						<User size ={20} className="text-foreground" />
-					</RetroIconButton>
-					
-
-					{open && (
-						<DropDown
-							data={items}
-							onSelect={(item) => {
-							switch (item.label) {
-								case "Light Mode":
-								setTheme("light");
-								break;
-
-								case "Dark Mode":
-								setTheme("dark");
-								break;
-
-								case "Settings":
-								console.log("Go to settings");
-								break;
-
-								case "Help & Support":
-								console.log("Open help");
-								break;
-
-								default:
-								console.warn("Unknown option:", item);
-							}
-
-							setOpen(false);
-							}}
-						/>
-						)}
-					</div>
-
+				
+				<AccountButton />
 
 			</div>
 		</header>
