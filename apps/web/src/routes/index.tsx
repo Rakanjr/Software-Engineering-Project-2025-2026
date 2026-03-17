@@ -6,12 +6,14 @@ import { Header } from "@/components/Header";
 import { MapView } from "@/components/MapView";
 import { ReportModal } from "@/components/ReportModal";
 import { SyncUser } from "@/components/SyncUser";
+import { ListView } from "@/components/ListView";
 
 export const Route = createFileRoute("/")({
 	component: RouteComponent,
 });
 
 function RouteComponent() {
+	const [activeView, setActiveView] = useState<"map" | "list">("map");
 	const [isModalOpen, setIsModalOpen] = useState(false);
 	const [reportCoords, setReportCoords] = useState<{
 		lat: number;
@@ -34,9 +36,13 @@ function RouteComponent() {
 			<Authenticated>
 				<SyncUser />
 				<div className="flex flex-col min-h-screen relative">
-					<Header />
+					<Header activeView={activeView} onViewChange={setActiveView} />
 					<main className="flex-1 bg-background">
-						<MapView onOpenReportModal={handleOpenModal} />
+						{activeView === "map" ? (
+							<MapView onOpenReportModal={handleOpenModal} />
+						) : (
+							<ListView />
+						)}
 					</main>
 
 					{isModalOpen && (

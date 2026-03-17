@@ -4,9 +4,13 @@ import { useTheme } from "./theme-provider";
 import { BodyText, PageTitle } from "./ui/Typography";
 import { RetroIconButton } from "./ui/RetroIconButton";
 
-export function Header() {
+interface HeaderProps {
+    activeView: "map" | "list";
+    onViewChange: (view: "map" | "list") => void;
+}
+
+export function Header({ activeView, onViewChange }: HeaderProps) {
 	const { theme, setTheme } = useTheme();
-	const [view, setView] = useState<"map" | "list">("map");
 
 	return (
 		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-border bg-background gap-4">
@@ -22,9 +26,9 @@ export function Header() {
 			<div className="flex items-center gap-4 ml-auto">
 				<div className="flex rounded-md border-2 border-border overflow-hidden shadow-retro bg-background">
 					<button
-						onClick={() => setView("map")}
+						onClick={() => onViewChange("map")}
 						className={`flex items-center gap-2 px-5 py-2 font-medium transition-colors ${
-							view === "map"
+							activeView === "map"
 								? "bg-primary text-primary-foreground hover:bg-primary/90"
 								: "text-foreground hover:bg-muted"
 						}`}
@@ -34,9 +38,9 @@ export function Header() {
 					</button>
 					<div className="w-0.5 bg-foreground" />
 					<button
-						onClick={() => setView("list")}
+						onClick={() => onViewChange("list")}
 						className={`flex items-center gap-2 px-4 py-2 font-medium transition-colors ${
-							view === "list"
+							activeView === "list"
 								? "bg-primary text-primary-foreground hover:bg-primary/90"
 								: "text-foreground hover:bg-muted"
 						}`}
