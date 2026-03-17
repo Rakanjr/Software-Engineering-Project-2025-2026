@@ -147,16 +147,28 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 			/>
 
 			{activeReport && (
-				<div className="absolute top-20 right-4 z-10 max-w-xs rounded-md border-2 border-border bg-background p-3 shadow-retro-big">
-					<p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-						{activeReport.category}
-					</p>
-					<h3 className="text-sm font-bold text-foreground">
-						{activeReport.title}
-					</h3>
-					<p className="mt-2 inline-flex rounded-md border-2 border-border bg-accent px-2 py-1 text-xs font-bold text-accent-foreground">
-						{activeReport.status}
-					</p>
+				<div className="absolute inset-0 z-20 flex items-center justify-center bg-background/60 p-4 backdrop-blur-sm">
+					<div className="w-full max-w-3xl rounded-xl border-2 border-border bg-background shadow-retro-big">
+						<div className="flex items-center justify-between border-b-2 border-border px-6 py-5">
+							<h2 className="text-2xl font-black text-foreground">
+								{activeReport.title}
+							</h2>
+							<button
+								type="button"
+								onClick={() => setActiveReport(null)}
+								className="rounded-md border-2 border-border bg-background px-3 py-2 text-foreground shadow-retro transition-all hover:-translate-y-1 hover:shadow-retro-big"
+								aria-label="Close report details"
+							>
+								×
+							</button>
+						</div>
+
+						<div className="p-6">
+							<p className="text-sm text-muted-foreground">
+								Report details will go here next.
+							</p>
+						</div>
+					</div>
 				</div>
 			)}
 
@@ -211,7 +223,6 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 				<ReportMarkers 
 				reports={displayedReports}
-				onReportHover={setActiveReport}
 				onReportClick={setActiveReport} 
 				/>
 			</MapGL>
