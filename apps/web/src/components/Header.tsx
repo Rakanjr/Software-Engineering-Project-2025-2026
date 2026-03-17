@@ -1,12 +1,14 @@
-import { Bell, List, Map as MapIcon, Moon, Sun } from "lucide-react";
+import { Bell, List, Map as MapIcon, Moon, Sun, User } from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "./theme-provider";
 import { BodyText, PageTitle } from "./ui/Typography";
 import { RetroIconButton } from "./ui/RetroIconButton";
+import DropDown from "./ui/dropdown";
 
 export function Header() {
 	const { theme, setTheme } = useTheme();
 	const [view, setView] = useState<"map" | "list">("map");
+	const [open, setOpen] = useState(false);
 
 	return (
 		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-border bg-background gap-4">
@@ -53,7 +55,9 @@ export function Header() {
 					</div>
 				</div>
 
-				<RetroIconButton
+{/* ! changing dark theme button to a drop down for user settings */}
+
+				{/* <RetroIconButton
 					onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
 					aria-label="Toggle theme"
 				>
@@ -62,7 +66,27 @@ export function Header() {
 					) : (
 						<Moon size={20} className="text-foreground" />
 					)}
-				</RetroIconButton>
+				</RetroIconButton> */}
+
+				<div className="relative">
+					<RetroIconButton
+						onClick={() => setOpen(!open)}
+						aria-label="Open settings"
+					>
+						<User size ={20} className="text-foreground" />
+						
+					</RetroIconButton>
+
+					{open && (
+						<DropDown
+						data={["Light Mode", "Dark Mode","Settings","Help & Support"]}
+						
+						
+						/>
+					)}
+					</div>
+
+
 			</div>
 		</header>
 	);
