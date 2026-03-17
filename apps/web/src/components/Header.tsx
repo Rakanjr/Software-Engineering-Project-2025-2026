@@ -1,4 +1,4 @@
-import { Bell, List, Map as MapIcon, Moon, Sun } from "lucide-react";
+import { Bell, List, Map as MapIcon, Moon, Sun, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "./theme-provider";
 import { BodyText, PageTitle } from "./ui/Typography";
@@ -61,6 +61,17 @@ export function Header() {
 						<Sun size={20} className="text-foreground" />
 					) : (
 						<Moon size={20} className="text-foreground" />
+					)}
+				</RetroIconButton>
+
+				<RetroIconButton
+					onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+					aria-label="Toggle theme"
+				>
+					{theme === "dark" ? (
+						<EyeOff size={20} className="text-foreground" />
+					) : (
+						<Eye size={20} className="text-foreground" />
 					)}
 				</RetroIconButton>
 			</div>
