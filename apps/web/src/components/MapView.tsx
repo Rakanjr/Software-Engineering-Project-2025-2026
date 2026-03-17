@@ -12,7 +12,7 @@ import {
 	MIN_ZOOM_LEVEL,
 	type ReportWithLocationType,
 } from "@urban-fix/config";
-import { Calendar, MapPin, User , X } from "lucide-react";
+import { Calendar, MapPin, User, X } from "lucide-react";
 import { useMapState } from "@/hooks/map/useMapState";
 import { useNearbyReports } from "@/hooks/map/useNearbyReports";
 import { MapActionButtons } from "./map/MapActionButtons";
@@ -20,7 +20,6 @@ import { MapLegend } from "./map/MapLegend";
 import { MapLocateButton } from "./map/MapLocateButton";
 import { MapStatusHeader } from "./map/MapStatusHeader";
 import { ReportMarkers } from "./map/ReportMarkers";
-
 
 interface MapViewProps {
 	onOpenReportModal: (
@@ -283,4 +282,3 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 		</div>
 	);
 }
-∏
