@@ -9,6 +9,13 @@ export function Header() {
 	const { theme, setTheme } = useTheme();
 	const [view, setView] = useState<"map" | "list">("map");
 	const [open, setOpen] = useState(false);
+	const items = [
+							theme === "dark" ? "Light Mode" : "Dark Mode",
+							"Settings",
+							"Help & Support",
+							"Logout"
+				];
+
 
 	return (
 		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-border bg-background gap-4">
@@ -57,16 +64,6 @@ export function Header() {
 
 {/* ! changing dark theme button to a drop down for user settings */}
 
-				{/* <RetroIconButton
-					onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-					aria-label="Toggle theme"
-				>
-					{theme === "dark" ? (
-						<Sun size={20} className="text-foreground" />
-					) : (
-						<Moon size={20} className="text-foreground" />
-					)}
-				</RetroIconButton> */}
 
 				<div className="relative">
 					<RetroIconButton
@@ -74,16 +71,38 @@ export function Header() {
 						aria-label="Open settings"
 					>
 						<User size ={20} className="text-foreground" />
-						
 					</RetroIconButton>
+					
 
 					{open && (
 						<DropDown
-						data={["Light Mode", "Dark Mode","Settings","Help & Support"]}
-						
-						
+							data={items}
+							onSelect={(item) => {
+							switch (item) {
+								case "Light Mode":
+								setTheme("light");
+								break;
+
+								case "Dark Mode":
+								setTheme("dark");
+								break;
+
+								case "Settings":
+								console.log("Go to settings");
+								break;
+
+								case "Help & Support":
+								console.log("Open help");
+								break;
+
+								default:
+								console.warn("Unknown option:", item);
+							}
+
+							setOpen(false);
+							}}
 						/>
-					)}
+						)}
 					</div>
 
 
