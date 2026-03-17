@@ -8,7 +8,7 @@ import MapGL, {
 } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLES, MIN_ZOOM_LEVEL } from "@urban-fix/config";
-import { MapPin , Calendar, User } from "lucide-react";
+import { Calendar, MapPin, User } from "lucide-react";
 import { useMapState } from "@/hooks/map/useMapState";
 import { useNearbyReports } from "@/hooks/map/useNearbyReports";
 import { MapActionButtons } from "./map/MapActionButtons";
@@ -44,10 +44,9 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 	const displayedReports = useNearbyReports(queryArea);
 
-	const[activeReport, setActiveReport] = useState< 
-		(import("@urban-fix/config").ReportWithLocationType | null)
+	const [activeReport, setActiveReport] = useState<
+		import("@urban-fix/config").ReportWithLocationType | null
 	>(null);
-
 
 	const currentMapStyle = useMemo(() => {
 		return resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light;
@@ -185,8 +184,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 								</span>
 							</div>
 
-							
-							<div className= "space-y-2">
+							<div className="space-y-2">
 								<div className="flex items-center gap-2">
 									<MapPin className="h-4 w-4 text-foreground" />
 									<h3 className="text-xs font-black tracking-wider text-foreground">
@@ -196,7 +194,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 								<p className="text-xs font-black tracking-wider text-foreground">
 									{activeReport.address || "Location details unavailable."}
 								</p>
-							</div>	
+							</div>
 
 							<div className="space-y-2">
 								<div className="flex items-center gap-2">
@@ -275,9 +273,9 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 					</Marker>
 				)}
 
-				<ReportMarkers 
-				reports={displayedReports}
-				onReportClick={setActiveReport} 
+				<ReportMarkers
+					reports={displayedReports}
+					onReportClick={setActiveReport}
 				/>
 			</MapGL>
 		</div>
