@@ -12,7 +12,7 @@ import {
 	MIN_ZOOM_LEVEL,
 	type ReportWithLocationType,
 } from "@urban-fix/config";
-import { Calendar, MapPin, User } from "lucide-react";
+import { Calendar, MapPin, User , X } from "lucide-react";
 import { useMapState } from "@/hooks/map/useMapState";
 import { useNearbyReports } from "@/hooks/map/useNearbyReports";
 import { MapActionButtons } from "./map/MapActionButtons";
@@ -20,6 +20,7 @@ import { MapLegend } from "./map/MapLegend";
 import { MapLocateButton } from "./map/MapLocateButton";
 import { MapStatusHeader } from "./map/MapStatusHeader";
 import { ReportMarkers } from "./map/ReportMarkers";
+import { onClose } from "./createReport/ReportModalHeader";
 
 interface MapViewProps {
 	onOpenReportModal: (
@@ -156,12 +157,10 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 								{activeReport.title}
 							</h2>
 							<button
-								type="button"
-								onClick={() => setActiveReport(null)}
-								className="rounded-md border-2 border-border bg-background px-3 py-2 text-foreground shadow-retro transition-all hover:-translate-y-1 hover:shadow-retro-big"
-								aria-label="Close report details"
+								onClick={onClose}
+								className="p-1 border-2 border-transparent rounded-md hover:border-border transition-colors cursor-pointer"
 							>
-								×
+								<X className="w-5 h-5" />
 							</button>
 						</div>
 
@@ -284,3 +283,4 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 		</div>
 	);
 }
+∏
