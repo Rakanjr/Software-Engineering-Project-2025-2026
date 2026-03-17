@@ -1,4 +1,4 @@
-import { Bell, List, Map as MapIcon, Moon, Sun, User } from "lucide-react";
+import { Bell, List, Map as MapIcon, Moon, Sun, User, Settings, MessageCircleQuestion as Question,LogOut} from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "./theme-provider";
 import { BodyText, PageTitle } from "./ui/Typography";
@@ -10,10 +10,18 @@ export function Header() {
 	const [view, setView] = useState<"map" | "list">("map");
 	const [open, setOpen] = useState(false);
 	const items = [
-							theme === "dark" ? "Light Mode" : "Dark Mode",
-							"Settings",
-							"Help & Support",
-							"Logout"
+		theme === "dark"
+		? {
+			label: "Light Mode",
+			icon: <Sun size ={20}/>
+		}
+		: {
+			label: "Dark Mode",
+			icon: <Moon size={20}/>
+		},
+		{label: "Settings", icon:<Settings size={20}/>},
+		{label: "Help & Support", icon:<Question size ={20}/>},
+		{label: "Logout", icon:<LogOut size={20}/>}
 				];
 
 
@@ -78,7 +86,7 @@ export function Header() {
 						<DropDown
 							data={items}
 							onSelect={(item) => {
-							switch (item) {
+							switch (item.label) {
 								case "Light Mode":
 								setTheme("light");
 								break;
