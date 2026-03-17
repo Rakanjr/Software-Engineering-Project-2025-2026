@@ -7,7 +7,11 @@ import MapGL, {
 	type ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { MAP_STYLES, MIN_ZOOM_LEVEL } from "@urban-fix/config";
+import {
+	MAP_STYLES,
+	MIN_ZOOM_LEVEL,
+	type ReportWithLocationType,
+} from "@urban-fix/config";
 import { Calendar, MapPin, User } from "lucide-react";
 import { useMapState } from "@/hooks/map/useMapState";
 import { useNearbyReports } from "@/hooks/map/useNearbyReports";
@@ -44,9 +48,8 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 	const displayedReports = useNearbyReports(queryArea);
 
-	const [activeReport, setActiveReport] = useState<
-		import("@urban-fix/config").ReportWithLocationType | null
-	>(null);
+	const [activeReport, setActiveReport] =
+		useState<ReportWithLocationType | null>(null);
 
 	const currentMapStyle = useMemo(() => {
 		return resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light;
