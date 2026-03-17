@@ -1,7 +1,7 @@
 import { Bell, List, Map as MapIcon, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "./theme-provider";
-import { BodyText, PageTitle } from "./ui/Typography";
+import { BodyText, PageTitle } from "./ui/typography";
 import { RetroIconButton } from "./ui/RetroIconButton";
 
 interface HeaderProps {
