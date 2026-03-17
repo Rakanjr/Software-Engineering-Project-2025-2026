@@ -20,7 +20,7 @@ import { MapLegend } from "./map/MapLegend";
 import { MapLocateButton } from "./map/MapLocateButton";
 import { MapStatusHeader } from "./map/MapStatusHeader";
 import { ReportMarkers } from "./map/ReportMarkers";
-import { onClose } from "./createReport/ReportModalHeader";
+
 
 interface MapViewProps {
 	onOpenReportModal: (
@@ -157,7 +157,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 								{activeReport.title}
 							</h2>
 							<button
-								onClick={onClose}
+								onClick={() => setActiveReport(null)}
 								className="p-1 border-2 border-transparent rounded-md hover:border-border transition-colors cursor-pointer"
 							>
 								<X className="w-5 h-5" />
