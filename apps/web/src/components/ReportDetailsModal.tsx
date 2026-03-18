@@ -2,6 +2,7 @@ import { api } from "@urban-fix/backend/convex/_generated/api";
 import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 import type { ReportWithLocationAndUpvote } from "@urban-fix/config";
 import { ArrowUp, Calendar, MapPin, User } from "lucide-react";
+import { useEffect } from "react";
 import { useErrorCatchingMutation } from "@/hooks/useErrorCatchingMutation";
 import { ModalCloseButton } from "./ModalCloseButton";
 
@@ -16,13 +17,28 @@ export function ReportDetailsModal({
 }: ReportDetailsModalProps) {
 	const toggleUpvote = useErrorCatchingMutation(api.reports.toggleUpvote);
 
+	useEffect(() => {
+		if (activeReport) {
+			// prevent background scrolling when modal is open
+			document.body.style.overflow = "hidden";
+		} else {
+			// restore scrolling if activeReport becomes null
+			document.body.style.overflow = "unset";
+		}
+
+		// Cleanup function to ensure scrolling is restored when component unmounts
+		return () => {
+			document.body.style.overflow = "unset";
+		};
+	}, [activeReport]);
+
 	if (!activeReport) return null;
 
 	const hasUpvoted = activeReport.hasUpvoted;
 
 	return (
 		<div
-			className="absolute inset-0 z-20 flex items-center justify-center bg-background/60 p-4 backdrop-blur-sm"
+			className="fixed inset-0 z-50 flex items-center justify-center bg-background/60 p-4 backdrop-blur-sm"
 			onClick={onClose}
 		>
 			<div
