@@ -146,7 +146,7 @@ function ReportCard({ report }: { report: ReportWithLocationType }) {
 				}}
 				className="flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 bg-background transition-all hover:-translate-y-1 hover:shadow-retro-big hover:bg-accent cursor-pointer group"
 			>
-				<ArrowUp className="w-5 h-5 text-foreground transition-transform group-hover:-translate-y-0.5" />
+				<ArrowUp className="w-5 h-5 text-foreground transition-transform group-hover:-translate-y-2" />
 				<span className="font-bold text-lg">{report.upvote_count || 0}</span>
 			</button>
 		</div>
