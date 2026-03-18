@@ -55,7 +55,6 @@ export function ListView() {
 		</div>
 	);
 }
-
 function ReportCard({ report }: { report: ReportWithLocationType }) {
 	const date = new Date(report._creationTime).toLocaleDateString("en-GB", {
 		day: "numeric",
@@ -63,7 +62,7 @@ function ReportCard({ report }: { report: ReportWithLocationType }) {
 	});
 
 	return (
-		<div className="flex flex-col sm:flex-row gap-4 p-4 border-2 border-border bg-background rounded-md shadow-sm hover:shadow-retro transition-shadow cursor-pointer">
+		<div className="flex flex-col sm:flex-row gap-4 p-4 border-2 border-border bg-background rounded-md shadow-sm transition-all hover:-translate-y-1 hover:shadow-retro-big hover:bg-muted cursor-pointer">
 			<div className="w-full sm:w-32 h-32 bg-muted border-2 border-border rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
 				{report.photo_url ? (
 					<img
