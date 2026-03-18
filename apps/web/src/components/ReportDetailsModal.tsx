@@ -1,13 +1,13 @@
 import { api } from "@urban-fix/backend/convex/_generated/api";
 import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
-import type { ReportWithLocationAndUpvote } from "@urban-fix/config";
+import type { ReportDetails } from "@urban-fix/config";
 import { ArrowUp, Calendar, MapPin, User } from "lucide-react";
 import { useEffect } from "react";
 import { useErrorCatchingMutation } from "@/hooks/useErrorCatchingMutation";
 import { ModalCloseButton } from "./ModalCloseButton";
 
 interface ReportDetailsModalProps {
-	activeReport: ReportWithLocationAndUpvote | null;
+	activeReport: ReportDetails | null;
 	onClose: () => void;
 }
 
@@ -129,7 +129,7 @@ export function ReportDetailsModal({
 							</h3>
 						</div>
 						<p className="text-sm leading-6 text-muted-foreground">
-							Unknown reporter
+							{activeReport.reporterName || "Unknown reporter"}
 						</p>
 					</div>
 				</div>

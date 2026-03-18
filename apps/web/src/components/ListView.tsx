@@ -1,9 +1,6 @@
 import { api } from "@urban-fix/backend/convex/_generated/api";
 import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
-import type {
-	category_type,
-	ReportWithLocationAndUpvote,
-} from "@urban-fix/config";
+import type { category_type, ReportDetails } from "@urban-fix/config";
 import { useQuery } from "convex/react";
 import {
 	ArrowUp,
@@ -104,7 +101,7 @@ function ReportCard({
 	report,
 	onClick,
 }: {
-	report: ReportWithLocationAndUpvote;
+	report: ReportDetails;
 	onClick: () => void;
 }) {
 	const date = new Date(report._creationTime).toLocaleDateString("en-GB", {
