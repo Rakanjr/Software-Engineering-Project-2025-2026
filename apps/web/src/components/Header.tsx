@@ -1,12 +1,11 @@
 import { Bell, List, Map as MapIcon, Moon, Sun } from "lucide-react";
-import { useState } from "react";
 import { useTheme } from "./theme-provider";
-import { BodyText, PageTitle } from "./ui/typography";
 import { RetroIconButton } from "./ui/RetroIconButton";
+import { BodyText, PageTitle } from "./ui/Typography";
 
 interface HeaderProps {
-    activeView: "map" | "list";
-    onViewChange: (view: "map" | "list") => void;
+	activeView: "map" | "list";
+	onViewChange: (view: "map" | "list") => void;
 }
 
 export function Header({ activeView, onViewChange }: HeaderProps) {
