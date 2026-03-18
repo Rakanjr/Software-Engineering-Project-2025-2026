@@ -7,8 +7,7 @@ import {
 	MIN_DISTANCE_REPORT_DETECTION_METERS,
 	MIN_ZOOM_LEVEL,
 	PAGE_SIZE,
-	type ReportDetails,
-	type ReportWithLocationType,
+	type ReportDetailsType,
 	STATUS_TYPES,
 } from "@urban-fix/config";
 import { ConvexError, v } from "convex/values";
@@ -108,7 +107,7 @@ export const getNearbyReports = query({
 			}
 		}
 
-		const reportsWithLocations: ReportWithLocationType[] = [];
+		const reportsWithLocations: Omit<ReportDetailsType, "hasUpvoted">[] = [];
 
 		await Promise.all(
 			validLocations.map(async (loc) => {
@@ -137,7 +136,7 @@ export const getNearbyReports = query({
 			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
 			.unique();
 
-		const reportsWithUpvotes: ReportDetails[] = await Promise.all(
+		const reportsWithUpvotes: ReportDetailsType[] = await Promise.all(
 			reportsWithLocations.map(async (report) => {
 				let hasUpvoted = false;
 
@@ -230,7 +229,7 @@ export const getPaginatedReportsForListView = query({
 
 		validLocations.sort((a, b) => a.distanceMeters - b.distanceMeters);
 
-		const reportsWithLocations: ReportWithLocationType[] = [];
+		const reportsWithLocations: Omit<ReportDetailsType, "hasUpvoted">[] = [];
 
 		// loop through valid locations in chunks
 		for (let i = 0; i < validLocations.length; i += BATCH_SIZE) {
@@ -279,7 +278,7 @@ export const getPaginatedReportsForListView = query({
 
 		const page = reportsWithLocations.slice(currentOffset, targetLimit);
 
-		const pageWithUpvotes: ReportDetails[] = await Promise.all(
+		const pageWithUpvotes: ReportDetailsType[] = await Promise.all(
 			page.map(async (report) => {
 				let hasUpvoted = false;
 
