@@ -130,7 +130,34 @@ export const getNearbyReports = query({
 			}),
 		);
 
-		return reportsWithLocations.sort(
+		const currentUser = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		const reportsWithUpvotes: ReportWithLocationAndUpvote[] = await Promise.all(
+			reportsWithLocations.map(async (report) => {
+				let hasUpvoted = false;
+
+				if (currentUser) {
+					const existingUpvote = await ctx.db
+						.query("user_upvotes")
+						.withIndex("by_user_and_report", (q) =>
+							q.eq("user_id", currentUser._id).eq("report_id", report._id),
+						)
+						.first();
+
+					hasUpvoted = !!existingUpvote;
+				}
+
+				return {
+					...report,
+					hasUpvoted,
+				};
+			})
+		);
+
+		return reportsWithUpvotes.sort(
 			(a, b) => a.distanceMeters - b.distanceMeters,
 		);
 	},
