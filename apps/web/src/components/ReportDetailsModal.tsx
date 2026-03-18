@@ -104,7 +104,7 @@ export function ReportDetailsModal({
 								Location
 							</h3>
 						</div>
-						<p className="text-xs font-black tracking-wider text-foreground">
+						<p className="text-xs leading-6 text-muted-foreground">
 							{activeReport.address || "Location details unavailable."}
 						</p>
 					</div>

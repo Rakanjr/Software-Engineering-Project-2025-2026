@@ -154,7 +154,7 @@ export const getNearbyReports = query({
 					...report,
 					hasUpvoted,
 				};
-			})
+			}),
 		);
 
 		return reportsWithUpvotes.sort(
