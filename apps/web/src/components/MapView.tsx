@@ -9,7 +9,7 @@ import MapGL, {
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLES, MIN_ZOOM_LEVEL } from "@urban-fix/config";
 import { MapPin } from "lucide-react";
-import { useMapState } from "@/hooks/map/useMapState";
+import type { useMapState } from "@/hooks/map/useMapState";
 import { useNearbyReports } from "@/hooks/map/useNearbyReports";
 import { MapActionButtons } from "./map/MapActionButtons";
 import { MapLegend } from "./map/MapLegend";
@@ -22,9 +22,10 @@ interface MapViewProps {
 		coords: { lat: number; lng: number; address?: string } | null,
 		isLoading?: boolean,
 	) => void;
+	mapState: ReturnType<typeof useMapState>;
 }
 
-export function MapView({ onOpenReportModal }: MapViewProps) {
+export function MapView({ onOpenReportModal, mapState }: MapViewProps) {
 	const { resolvedTheme } = useTheme();
 	const geoControlRef = useRef<maplibregl.GeolocateControl>(null);
 
@@ -40,7 +41,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 		isMapReady,
 		setIsMapReady,
 		reverseGeocode,
-	} = useMapState();
+	} = mapState;
 
 	const displayedReports = useNearbyReports(queryArea);
 

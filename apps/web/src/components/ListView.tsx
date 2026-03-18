@@ -4,7 +4,13 @@ import { useQuery } from "convex/react";
 import { AlertTriangle, ArrowUp, Calendar, MapPin, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export function ListView() {
+export function ListView({
+	currentCoords,
+	pinnedCoords,
+}: {
+	currentCoords: { lat: number; lng: number } | null;
+	pinnedCoords: { lat: number; lng: number } | null;
+}) {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [debouncedSearch, setDebouncedSearch] = useState("");
 
@@ -17,9 +23,10 @@ export function ListView() {
 		return () => clearTimeout(handler);
 	}, [searchQuery]);
 
-	// TODO: use the location here
 	const queryResult = useQuery(api.reports.getPaginatedReportsForListView, {
 		searchQuery: debouncedSearch || undefined,
+		userLat: pinnedCoords?.lat || currentCoords?.lat || undefined,
+		userLng: pinnedCoords?.lng || currentCoords?.lng || undefined,
 	});
 
 	const reports = queryResult?.page;
