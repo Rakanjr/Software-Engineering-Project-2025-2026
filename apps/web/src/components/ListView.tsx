@@ -2,25 +2,27 @@ import { api } from "@urban-fix/backend/convex/_generated/api";
 import type { ReportWithLocationType } from "@urban-fix/config";
 import { useQuery } from "convex/react";
 import { AlertTriangle, ArrowUp, Calendar, MapPin, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function ListView() {
 	const [searchQuery, setSearchQuery] = useState("");
+	const [debouncedSearch, setDebouncedSearch] = useState("");
 
-	const reports = useQuery(api.reports.getNearbyReports, {
-		userLat: 52.45,
-		userLng: -1.93,
-		zoom: 13,
+	// debounce the search input to avoid spamming the database on every keystroke
+	useEffect(() => {
+		const handler = setTimeout(() => {
+			setDebouncedSearch(searchQuery);
+		}, 300);
+
+		return () => clearTimeout(handler);
+	}, [searchQuery]);
+
+	// TODO: use the location here
+	const queryResult = useQuery(api.reports.getPaginatedReportsForListView, {
+		searchQuery: debouncedSearch || undefined,
 	});
 
-	const filteredReports = reports?.filter((report) => {
-		const query = searchQuery.toLowerCase();
-		return (
-			report.title?.toLowerCase().includes(query) ||
-			report.description?.toLowerCase().includes(query) ||
-			report.address?.toLowerCase().includes(query)
-		);
-	});
+	const reports = queryResult?.page;
 
 	return (
 		<div className="max-w-4xl mx-auto p-4 sm:p-6 w-full flex flex-col gap-6">
@@ -35,26 +37,27 @@ export function ListView() {
 				/>
 			</div>
 
-			{reports === undefined && (
+			{queryResult === undefined && (
 				<div className="flex justify-center p-12 font-bold text-muted-foreground animate-pulse">
 					Loading reports...
 				</div>
 			)}
 
-			{filteredReports?.length === 0 && (
+			{reports?.length === 0 && (
 				<div className="flex justify-center p-12 border-2 border-dashed border-border rounded-md text-muted-foreground font-medium">
 					No reports found matching your search.
 				</div>
 			)}
 
 			<div className="flex flex-col gap-4">
-				{filteredReports?.map((report) => (
+				{reports?.map((report) => (
 					<ReportCard key={report._id} report={report} />
 				))}
 			</div>
 		</div>
 	);
 }
+
 function ReportCard({ report }: { report: ReportWithLocationType }) {
 	const date = new Date(report._creationTime).toLocaleDateString("en-GB", {
 		day: "numeric",
