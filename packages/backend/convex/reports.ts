@@ -242,3 +242,47 @@ export const getPaginatedReportsForListView = query({
 		};
 	},
 });
+
+export const toggleUpvote = mutation({
+	args: {
+		reportId: v.id("reports"),
+	},
+	handler: async (ctx, args) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
+
+		const user = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		if (!user) throw new Error(ERRORS.USER_NOT_FOUND);
+
+		const report = await ctx.db.get(args.reportId);
+		if (!report) throw new Error(ERRORS.REPORT_NOT_FOUND);
+
+		const existingUpvote = await ctx.db
+			.query("user_upvotes")
+			.withIndex("by_user_and_report", (q) =>
+				q.eq("user_id", user._id).eq("report_id", args.reportId),
+			)
+			.first();
+
+		// delete if the user has an upvote
+		if (existingUpvote) {
+			await ctx.db.delete(existingUpvote._id);
+			await ctx.db.patch(args.reportId, {
+				upvote_count: report.upvote_count - 1,
+			});
+			return;
+		}
+
+		await ctx.db.insert("user_upvotes", {
+			user_id: user._id,
+			report_id: args.reportId,
+		});
+		await ctx.db.patch(args.reportId, {
+			upvote_count: report.upvote_count + 1,
+		});
+	},
+});

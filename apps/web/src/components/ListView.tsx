@@ -1,6 +1,7 @@
 import { api } from "@urban-fix/backend/convex/_generated/api";
+import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 import type { category_type, ReportWithLocationType } from "@urban-fix/config";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import {
 	ArrowUp,
 	Building,
@@ -12,6 +13,7 @@ import {
 	TriangleAlert,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useErrorCatchingMutation } from "@/hooks/useErrorCatchingMutation";
 
 const CategoryIconMap: Record<category_type, React.ElementType> = {
 	"Road/Path Hazard": TriangleAlert,
@@ -86,6 +88,8 @@ function ReportCard({ report }: { report: ReportWithLocationType }) {
 		month: "short",
 	});
 
+	const toggleUpvote = useErrorCatchingMutation(api.reports.toggleUpvote);
+
 	const CategoryIcon = CategoryIconMap[report.category as category_type];
 
 	return (
@@ -138,7 +142,7 @@ function ReportCard({ report }: { report: ReportWithLocationType }) {
 				type="button"
 				onClick={(e) => {
 					e.stopPropagation();
-					// TODO: Add your upvote mutation logic here
+					toggleUpvote({ reportId: report._id as Id<"reports"> });
 				}}
 				className="flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 bg-background transition-all hover:-translate-y-1 hover:shadow-retro-big hover:bg-accent cursor-pointer group"
 			>
