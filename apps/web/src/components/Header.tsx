@@ -1,7 +1,6 @@
 import { Bell, List, Map as MapIcon, Moon, Sun, User, Settings, MessageCircleQuestion as Question,LogOut} from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "./theme-provider";
-import { BodyText, PageTitle } from "./ui/Typography";
 import { RetroIconButton } from "./ui/RetroIconButton";
 import DropDown from "./ui/dropdown";
 import AccountButton from "./ui/AccountButton";
@@ -23,9 +22,9 @@ export function Header() {
 			<div className="flex items-center gap-4 ml-auto">
 				<div className="flex rounded-md border-2 border-border overflow-hidden shadow-retro bg-background">
 					<button
-						onClick={() => setView("map")}
+						onClick={() => onViewChange("map")}
 						className={`flex items-center gap-2 px-5 py-2 font-medium transition-colors ${
-							view === "map"
+							activeView === "map"
 								? "bg-primary text-primary-foreground hover:bg-primary/90"
 								: "text-foreground hover:bg-muted"
 						}`}
@@ -35,9 +34,9 @@ export function Header() {
 					</button>
 					<div className="w-0.5 bg-foreground" />
 					<button
-						onClick={() => setView("list")}
+						onClick={() => onViewChange("list")}
 						className={`flex items-center gap-2 px-4 py-2 font-medium transition-colors ${
-							view === "list"
+							activeView === "list"
 								? "bg-primary text-primary-foreground hover:bg-primary/90"
 								: "text-foreground hover:bg-muted"
 						}`}
