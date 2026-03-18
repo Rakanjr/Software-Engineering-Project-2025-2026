@@ -28,7 +28,6 @@ export const createReport = mutation({
 	},
 	handler: async (ctx, args) => {
 		const identity = await ctx.auth.getUserIdentity();
-
 		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
 
 		const user = await ctx.db
@@ -65,6 +64,9 @@ export const getNearbyReports = query({
 		zoom: v.number(),
 	},
 	handler: async (ctx, args) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
+
 		if (args.zoom < MIN_ZOOM_LEVEL)
 			throw new ConvexError({ code: ERRORS.INVALID_ARGUMENT });
 
@@ -133,6 +135,7 @@ export const getNearbyReports = query({
 		);
 	},
 });
+
 export const getPaginatedReportsForListView = query({
 	args: {
 		userLat: v.optional(v.number()),
@@ -274,6 +277,7 @@ export const getPaginatedReportsForListView = query({
 		};
 	},
 });
+
 export const toggleUpvote = mutation({
 	args: {
 		reportId: v.id("reports"),
