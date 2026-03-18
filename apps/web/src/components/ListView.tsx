@@ -1,7 +1,10 @@
 import { api } from "@urban-fix/backend/convex/_generated/api";
 import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
-import type { category_type, ReportWithLocationType } from "@urban-fix/config";
-import { useMutation, useQuery } from "convex/react";
+import type {
+	category_type,
+	ReportWithLocationAndUpvote,
+} from "@urban-fix/config";
+import { useQuery } from "convex/react";
 import {
 	ArrowUp,
 	Building,
@@ -82,7 +85,7 @@ export function ListView({
 		</div>
 	);
 }
-function ReportCard({ report }: { report: ReportWithLocationType }) {
+function ReportCard({ report }: { report: ReportWithLocationAndUpvote }) {
 	const date = new Date(report._creationTime).toLocaleDateString("en-GB", {
 		day: "numeric",
 		month: "short",
@@ -144,9 +147,13 @@ function ReportCard({ report }: { report: ReportWithLocationType }) {
 					e.stopPropagation();
 					toggleUpvote({ reportId: report._id as Id<"reports"> });
 				}}
-				className="flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 bg-background transition-all hover:-translate-y-1 hover:shadow-retro-big hover:bg-accent cursor-pointer group"
+				className={`flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 transition-all hover:-translate-y-1 hover:shadow-retro-big cursor-pointer group ${
+					report.hasUpvoted
+						? "bg-primary text-primary-foreground shadow-retro hover:bg-primary/90"
+						: "bg-background text-foreground hover:bg-accent"
+				}`}
 			>
-				<ArrowUp className="w-5 h-5 text-foreground transition-transform group-hover:-translate-y-2" />
+				<ArrowUp className="w-5 h-5 transition-transform group-hover:-translate-y-2" />
 				<span className="font-bold text-lg">{report.upvote_count || 0}</span>
 			</button>
 		</div>

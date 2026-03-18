@@ -16,6 +16,7 @@ const ERROR_MESSAGES: Record<ConvexErrors, string> = {
 	UNAUTHENTICATED: "You must be logged in to do this.",
 	UNAUTHORIZED: "You do not have permission to perform this action.",
 	USER_NOT_FOUND: "We could not find your user profile.",
+	REPORT_NOT_FOUND: "We could not find your report",
 	MISSING_USER_DATA: "Some required user information is missing.",
 	VALIDATION_ERROR: "The information provided is invalid.",
 	NOT_ADMIN: "This action requires administrator privileges.",

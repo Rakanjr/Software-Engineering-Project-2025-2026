@@ -7,10 +7,12 @@ import {
 	MIN_DISTANCE_REPORT_DETECTION_METERS,
 	MIN_ZOOM_LEVEL,
 	PAGE_SIZE,
+	type ReportWithLocationAndUpvote,
 	type ReportWithLocationType,
 	STATUS_TYPES,
 } from "@urban-fix/config";
 import { ConvexError, v } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { haversineMeters, toRadians } from "./helpers";
 
@@ -131,7 +133,6 @@ export const getNearbyReports = query({
 		);
 	},
 });
-
 export const getPaginatedReportsForListView = query({
 	args: {
 		userLat: v.optional(v.number()),
@@ -142,6 +143,17 @@ export const getPaginatedReportsForListView = query({
 		searchQuery: v.optional(v.string()),
 	},
 	handler: async (ctx, args) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
+
+		let currentUser: Doc<"users"> | null;
+		if (identity) {
+			currentUser = await ctx.db
+				.query("users")
+				.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+				.unique();
+		}
+
 		const UOB_LAT = 52.453;
 		const UOB_LNG = -1.928;
 
@@ -190,7 +202,6 @@ export const getPaginatedReportsForListView = query({
 
 		// loop through valid locations in chunks
 		for (let i = 0; i < validLocations.length; i += BATCH_SIZE) {
-			// early exit if we already have enough reports
 			if (reportsWithLocations.length >= targetLimit) break;
 
 			const batch = validLocations.slice(i, i + BATCH_SIZE);
@@ -234,15 +245,35 @@ export const getPaginatedReportsForListView = query({
 
 		const page = reportsWithLocations.slice(currentOffset, targetLimit);
 
+		const pageWithUpvotes: ReportWithLocationAndUpvote[] = await Promise.all(
+			page.map(async (report) => {
+				let hasUpvoted = false;
+
+				if (currentUser) {
+					const existingUpvote = await ctx.db
+						.query("user_upvotes")
+						.filter((q) => q.eq(q.field("user_id"), currentUser._id))
+						.filter((q) => q.eq(q.field("report_id"), report._id))
+						.first();
+
+					hasUpvoted = !!existingUpvote;
+				}
+
+				return {
+					...report,
+					hasUpvoted,
+				};
+			}),
+		);
+
 		const hasMore = reportsWithLocations.length > targetLimit;
 
 		return {
-			page,
+			page: pageWithUpvotes,
 			nextCursor: hasMore ? targetLimit : null,
 		};
 	},
 });
-
 export const toggleUpvote = mutation({
 	args: {
 		reportId: v.id("reports"),
