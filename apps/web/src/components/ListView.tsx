@@ -1,9 +1,6 @@
 import { api } from "@urban-fix/backend/convex/_generated/api";
 import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
-import type {
-	category_type,
-	ReportWithLocationAndUpvote,
-} from "@urban-fix/config";
+import type { category_type, ReportDetails } from "@urban-fix/config";
 import { useQuery } from "convex/react";
 import {
 	ArrowUp,
@@ -17,6 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useErrorCatchingMutation } from "@/hooks/useErrorCatchingMutation";
+import { ReportDetailsModal } from "./ReportDetailsModal";
 
 const CategoryIconMap: Record<category_type, React.ElementType> = {
 	"Road/Path Hazard": TriangleAlert,
@@ -34,6 +32,9 @@ export function ListView({
 }) {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [debouncedSearch, setDebouncedSearch] = useState("");
+	const [activeReportId, setActiveReportId] = useState<Id<"reports"> | null>(
+		null,
+	);
 
 	// debounce the search input to avoid spamming the database on every keystroke
 	useEffect(() => {
@@ -51,6 +52,8 @@ export function ListView({
 	});
 
 	const reports = queryResult?.page;
+
+	const activeReport = reports?.find((r) => r._id === activeReportId) || null;
 
 	return (
 		<div className="max-w-4xl mx-auto p-4 sm:p-6 w-full flex flex-col gap-6">
@@ -79,13 +82,28 @@ export function ListView({
 
 			<div className="flex flex-col gap-4">
 				{reports?.map((report) => (
-					<ReportCard key={report._id} report={report} />
+					<ReportCard
+						key={report._id}
+						report={report}
+						onClick={() => setActiveReportId(report._id as Id<"reports">)}
+					/>
 				))}
 			</div>
+
+			<ReportDetailsModal
+				activeReport={activeReport}
+				onClose={() => setActiveReportId(null)}
+			/>
 		</div>
 	);
 }
-function ReportCard({ report }: { report: ReportWithLocationAndUpvote }) {
+function ReportCard({
+	report,
+	onClick,
+}: {
+	report: ReportDetails;
+	onClick: () => void;
+}) {
 	const date = new Date(report._creationTime).toLocaleDateString("en-GB", {
 		day: "numeric",
 		month: "short",
@@ -96,7 +114,10 @@ function ReportCard({ report }: { report: ReportWithLocationAndUpvote }) {
 	const CategoryIcon = CategoryIconMap[report.category as category_type];
 
 	return (
-		<div className="flex flex-col sm:flex-row gap-4 p-4 border-2 border-border bg-background rounded-md shadow-sm transition-all hover:-translate-y-1 hover:shadow-retro-big hover:bg-muted cursor-pointer">
+		<div
+			onClick={onClick}
+			className="flex flex-col sm:flex-row gap-4 p-4 border-2 border-border bg-background rounded-md shadow-sm transition-all hover:-translate-y-1 hover:shadow-retro-big hover:bg-muted cursor-pointer"
+		>
 			<div className="w-full sm:w-32 h-32 bg-muted border-2 border-border rounded flex items-center justify-center shrink-0 overflow-hidden">
 				{report.photo_url ? (
 					<img

@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { ModalCloseButton } from "@/components/ModalCloseButton";
 
 interface ReportModalHeaderProps {
 	step: 1 | 2;
@@ -14,12 +14,8 @@ export function ReportModalHeader({ step, onClose }: ReportModalHeaderProps) {
 					Step {step} of 2
 				</p>
 			</div>
-			<button
-				onClick={onClose}
-				className="p-1 border-2 border-transparent rounded-md hover:border-border transition-colors cursor-pointer"
-			>
-				<X className="w-5 h-5" />
-			</button>
+
+			<ModalCloseButton onClose={onClose} ariaLabel="Close report modal" />
 		</div>
 	);
 }

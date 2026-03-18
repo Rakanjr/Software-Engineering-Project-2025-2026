@@ -1,5 +1,6 @@
+import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 import { useTheme } from "next-themes";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import MapGL, {
 	GeolocateControl,
 	type MapLayerMouseEvent,
@@ -16,6 +17,7 @@ import { MapLegend } from "./map/MapLegend";
 import { MapLocateButton } from "./map/MapLocateButton";
 import { MapStatusHeader } from "./map/MapStatusHeader";
 import { ReportMarkers } from "./map/ReportMarkers";
+import { ReportDetailsModal } from "./ReportDetailsModal";
 
 interface MapViewProps {
 	onOpenReportModal: (
@@ -44,6 +46,14 @@ export function MapView({ onOpenReportModal, mapState }: MapViewProps) {
 	} = mapState;
 
 	const displayedReports = useNearbyReports(queryArea);
+
+	const [activeReportId, setActiveReportId] = useState<Id<"reports"> | null>(
+		null,
+	);
+
+	const activeReport = useMemo(() => {
+		return displayedReports.find((r) => r._id === activeReportId) || null;
+	}, [displayedReports, activeReportId]);
 
 	const currentMapStyle = useMemo(() => {
 		return resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light;
@@ -88,6 +98,7 @@ export function MapView({ onOpenReportModal, mapState }: MapViewProps) {
 
 	const handleMapClick = useCallback(
 		(e: MapLayerMouseEvent) => {
+			setActiveReportId(null);
 			setPinnedCoords({
 				lat: e.lngLat.lat,
 				lng: e.lngLat.lng,
@@ -141,6 +152,11 @@ export function MapView({ onOpenReportModal, mapState }: MapViewProps) {
 				currentLocationString={currentLocationString}
 			/>
 
+			<ReportDetailsModal
+				activeReport={activeReport}
+				onClose={() => setActiveReportId(null)}
+			/>
+
 			<MapLocateButton
 				isMapReady={isMapReady && !!currentCoords}
 				onClick={handleLocateMe}
@@ -190,7 +206,12 @@ export function MapView({ onOpenReportModal, mapState }: MapViewProps) {
 					</Marker>
 				)}
 
-				<ReportMarkers reports={displayedReports} />
+				<ReportMarkers
+					reports={displayedReports}
+					onReportClick={(report) =>
+						setActiveReportId(report._id as Id<"reports">)
+					}
+				/>
 			</MapGL>
 		</div>
 	);

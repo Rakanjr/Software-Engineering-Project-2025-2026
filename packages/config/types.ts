@@ -32,11 +32,9 @@ export const NOTIFICATION_TYPES = [
 ] as const;
 export type notification_type = (typeof NOTIFICATION_TYPES)[number];
 
-export type ReportWithLocationType = Doc<"reports"> &
+export type ReportDetails = Doc<"reports"> &
 	Omit<Doc<"locations">, "_id" | "_creationTime"> & {
 		distanceMeters: number;
+		reporterName?: string;
+		hasUpvoted: boolean;
 	};
-
-export type ReportWithLocationAndUpvote = ReportWithLocationType & {
-	hasUpvoted: boolean;
-};

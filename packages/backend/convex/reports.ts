@@ -7,7 +7,7 @@ import {
 	MIN_DISTANCE_REPORT_DETECTION_METERS,
 	MIN_ZOOM_LEVEL,
 	PAGE_SIZE,
-	type ReportWithLocationAndUpvote,
+	type ReportDetails,
 	type ReportWithLocationType,
 	STATUS_TYPES,
 } from "@urban-fix/config";
@@ -118,6 +118,7 @@ export const getNearbyReports = query({
 					.collect();
 
 				for (const report of localReports) {
+					const reporter = await ctx.db.get(report.user_id);
 					reportsWithLocations.push({
 						...report,
 						latitude: loc.latitude,
@@ -125,12 +126,40 @@ export const getNearbyReports = query({
 						address: loc.address,
 						photo_url: loc.photo_url,
 						distanceMeters: loc.distanceMeters,
+						reporterName: reporter?.givenName,
 					});
 				}
 			}),
 		);
 
-		return reportsWithLocations.sort(
+		const currentUser = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		const reportsWithUpvotes: ReportDetails[] = await Promise.all(
+			reportsWithLocations.map(async (report) => {
+				let hasUpvoted = false;
+
+				if (currentUser) {
+					const existingUpvote = await ctx.db
+						.query("user_upvotes")
+						.withIndex("by_user_and_report", (q) =>
+							q.eq("user_id", currentUser._id).eq("report_id", report._id),
+						)
+						.first();
+
+					hasUpvoted = !!existingUpvote;
+				}
+
+				return {
+					...report,
+					hasUpvoted,
+				};
+			}),
+		);
+
+		return reportsWithUpvotes.sort(
 			(a, b) => a.distanceMeters - b.distanceMeters,
 		);
 	},
@@ -228,6 +257,7 @@ export const getPaginatedReportsForListView = query({
 							if (!combinedText.includes(queryStr)) continue;
 						}
 
+						const reporter = await ctx.db.get(report.user_id);
 						filteredLocalReports.push({
 							...report,
 							latitude: loc.latitude,
@@ -235,6 +265,7 @@ export const getPaginatedReportsForListView = query({
 							address: loc.address,
 							photo_url: loc.photo_url,
 							distanceMeters: loc.distanceMeters,
+							reporterName: reporter?.givenName,
 						});
 					}
 					return filteredLocalReports;
@@ -248,7 +279,7 @@ export const getPaginatedReportsForListView = query({
 
 		const page = reportsWithLocations.slice(currentOffset, targetLimit);
 
-		const pageWithUpvotes: ReportWithLocationAndUpvote[] = await Promise.all(
+		const pageWithUpvotes: ReportDetails[] = await Promise.all(
 			page.map(async (report) => {
 				let hasUpvoted = false;
 
