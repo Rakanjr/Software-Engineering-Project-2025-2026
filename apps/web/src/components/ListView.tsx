@@ -1,8 +1,24 @@
 import { api } from "@urban-fix/backend/convex/_generated/api";
-import type { ReportWithLocationType } from "@urban-fix/config";
+import type { category_type, ReportWithLocationType } from "@urban-fix/config";
 import { useQuery } from "convex/react";
-import { AlertTriangle, ArrowUp, Calendar, MapPin, Search } from "lucide-react";
+import {
+	ArrowUp,
+	Building,
+	Calendar,
+	HelpCircle,
+	MapPin,
+	Search,
+	Trash2,
+	TriangleAlert,
+} from "lucide-react";
 import { useEffect, useState } from "react";
+
+const CategoryIconMap: Record<category_type, React.ElementType> = {
+	"Road/Path Hazard": TriangleAlert,
+	Infrastructure: Building,
+	Sanitation: Trash2,
+	Other: HelpCircle,
+};
 
 export function ListView({
 	currentCoords,
@@ -64,16 +80,17 @@ export function ListView({
 		</div>
 	);
 }
-
 function ReportCard({ report }: { report: ReportWithLocationType }) {
 	const date = new Date(report._creationTime).toLocaleDateString("en-GB", {
 		day: "numeric",
 		month: "short",
 	});
 
+	const CategoryIcon = CategoryIconMap[report.category as category_type];
+
 	return (
 		<div className="flex flex-col sm:flex-row gap-4 p-4 border-2 border-border bg-background rounded-md shadow-sm transition-all hover:-translate-y-1 hover:shadow-retro-big hover:bg-muted cursor-pointer">
-			<div className="w-full sm:w-32 h-32 bg-muted border-2 border-border rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
+			<div className="w-full sm:w-32 h-32 bg-muted border-2 border-border rounded flex items-center justify-center shrink-0 overflow-hidden">
 				{report.photo_url ? (
 					<img
 						src={report.photo_url}
@@ -81,7 +98,7 @@ function ReportCard({ report }: { report: ReportWithLocationType }) {
 						className="w-full h-full object-cover"
 					/>
 				) : (
-					<AlertTriangle className="w-8 h-8 text-muted-foreground opacity-50" />
+					<CategoryIcon className="w-8 h-8 text-muted-foreground opacity-50" />
 				)}
 			</div>
 
@@ -96,8 +113,8 @@ function ReportCard({ report }: { report: ReportWithLocationType }) {
 				</div>
 
 				<div className="flex flex-wrap items-center gap-3 text-xs font-medium text-muted-foreground">
-					<span className="flex items-center gap-1 text-primary">
-						<AlertTriangle className="w-3.5 h-3.5" />
+					<span className="flex items-center gap-1 text-muted-foreground">
+						<CategoryIcon className="w-3.5 h-3.5" />
 						{report.category}
 					</span>
 					<span className="flex items-center gap-1">
@@ -112,7 +129,7 @@ function ReportCard({ report }: { report: ReportWithLocationType }) {
 
 				<div className="mt-3">
 					<span className="px-3 py-1 border-2 border-border rounded-full text-xs font-bold uppercase bg-secondary text-secondary-foreground">
-						{report.status}
+						{report.status || "Reported"}
 					</span>
 				</div>
 			</div>
@@ -123,10 +140,10 @@ function ReportCard({ report }: { report: ReportWithLocationType }) {
 					e.stopPropagation();
 					// TODO: Add your upvote mutation logic here
 				}}
-				className="flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 bg-background shadow-retro transition-all hover:-translate-y-1 hover:shadow-retro-big hover:bg-accent cursor-pointer group"
+				className="flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 bg-background transition-all hover:-translate-y-1 hover:shadow-retro-big hover:bg-accent cursor-pointer group"
 			>
-				<ArrowUp className="w-5 h-5 text-foreground transition-transform group-hover:-translate-y-2" />
-				<span className="font-bold text-lg">{report.upvote_count}</span>
+				<ArrowUp className="w-5 h-5 text-foreground transition-transform group-hover:-translate-y-0.5" />
+				<span className="font-bold text-lg">{report.upvote_count || 0}</span>
 			</button>
 		</div>
 	);
