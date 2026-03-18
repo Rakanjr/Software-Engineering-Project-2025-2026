@@ -5,3 +5,6 @@ export const MAP_STYLES = {
 	light: "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json",
 	dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
 } as const;
+export const PAGE_SIZE = 20;
+export const MAX_SEARCH_RADIUS_METERS = 50000;
+export const BATCH_SIZE = 32;

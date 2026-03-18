@@ -13,23 +13,24 @@ import {
 	type ReportWithLocationType,
 } from "@urban-fix/config";
 import { Calendar, MapPin, User } from "lucide-react";
-import { useMapState } from "@/hooks/map/useMapState";
+import type { useMapState } from "@/hooks/map/useMapState";
 import { useNearbyReports } from "@/hooks/map/useNearbyReports";
+import { ModalCloseButton } from "./ModalCloseButton";
 import { MapActionButtons } from "./map/MapActionButtons";
 import { MapLegend } from "./map/MapLegend";
 import { MapLocateButton } from "./map/MapLocateButton";
 import { MapStatusHeader } from "./map/MapStatusHeader";
 import { ReportMarkers } from "./map/ReportMarkers";
-import { ModalCloseButton } from "./ModalCloseButton";
 
 interface MapViewProps {
 	onOpenReportModal: (
 		coords: { lat: number; lng: number; address?: string } | null,
 		isLoading?: boolean,
 	) => void;
+	mapState: ReturnType<typeof useMapState>;
 }
 
-export function MapView({ onOpenReportModal }: MapViewProps) {
+export function MapView({ onOpenReportModal, mapState }: MapViewProps) {
 	const { resolvedTheme } = useTheme();
 	const geoControlRef = useRef<maplibregl.GeolocateControl>(null);
 
@@ -45,7 +46,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 		isMapReady,
 		setIsMapReady,
 		reverseGeocode,
-	} = useMapState();
+	} = mapState;
 
 	const displayedReports = useNearbyReports(queryArea);
 

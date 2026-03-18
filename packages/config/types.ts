@@ -36,3 +36,7 @@ export type ReportWithLocationType = Doc<"reports"> &
 	Omit<Doc<"locations">, "_id" | "_creationTime"> & {
 		distanceMeters: number;
 	};
+
+export type ReportWithLocationAndUpvote = ReportWithLocationType & {
+	hasUpvoted: boolean;
+};

@@ -58,5 +58,5 @@ export default defineSchema({
 	user_upvotes: defineTable({
 		user_id: v.id("users"),
 		report_id: v.id("reports"),
-	}),
+	}).index("by_user_and_report", ["user_id", "report_id"]),
 });
