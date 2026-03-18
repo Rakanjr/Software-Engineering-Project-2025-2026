@@ -4,8 +4,16 @@ import { useTheme } from "./theme-provider";
 import { RetroIconButton } from "./ui/RetroIconButton";
 import DropDown from "./ui/dropdown";
 import AccountButton from "./ui/AccountButton";
+import { BodyText, PageTitle } from "./ui/Typography";
 
-export function Header() {
+interface HeaderProps {
+	activeView: "map" | "list";
+	onViewChange: (view: "map" | "list") => void;
+}
+
+
+
+export function Header({ activeView, onViewChange}: HeaderProps) {
 	const [view, setView] = useState<"map" | "list">("map");
 	
 	return (
