@@ -1,10 +1,7 @@
 import { SignInButton } from "@clerk/clerk-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
-import { useState } from "react";
-import { Header } from "@/components/Header";
-import { MapView } from "@/components/MapView";
-import { ReportModal } from "@/components/ReportModal";
+import { ViewContainer } from "@/components/ViewContainer";
 import { SyncUser } from "@/components/SyncUser";
 
 export const Route = createFileRoute("/")({
@@ -12,44 +9,11 @@ export const Route = createFileRoute("/")({
 });
 
 function RouteComponent() {
-	const [isModalOpen, setIsModalOpen] = useState(false);
-	const [reportCoords, setReportCoords] = useState<{
-		lat: number;
-		lng: number;
-		address?: string;
-	} | null>(null);
-	const [isLoadingLocation, setIsLoadingLocation] = useState(false);
-
-	const handleOpenModal = (
-		coords: { lat: number; lng: number; address?: string } | null,
-		isLoading?: boolean,
-	) => {
-		setReportCoords(coords);
-		setIsLoadingLocation(isLoading ?? false);
-		setIsModalOpen(true);
-	};
-
 	return (
 		<>
 			<Authenticated>
 				<SyncUser />
-				<div className="flex flex-col min-h-screen relative">
-					<Header />
-					<main className="flex-1 bg-background">
-						<MapView onOpenReportModal={handleOpenModal} />
-					</main>
-
-					{isModalOpen && (
-						<ReportModal
-							coords={reportCoords}
-							isLoading={isLoadingLocation}
-							onClose={() => {
-								setIsModalOpen(false);
-								setReportCoords(null);
-							}}
-						/>
-					)}
-				</div>
+				<ViewContainer />
 			</Authenticated>
 
 			<Unauthenticated>

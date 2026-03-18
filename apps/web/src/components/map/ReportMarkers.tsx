@@ -18,15 +18,10 @@ const iconMap: Record<string, React.ElementType> = {
 
 interface ReportMarkersProps {
 	reports: ReportWithLocationType[];
-	onReportHover?: (report: ReportWithLocationType | null) => void;
 	onReportClick?: (report: ReportWithLocationType) => void;
 }
 
-export function ReportMarkers({ 
-	reports,
-	onReportHover,
-	onReportClick,
- }: ReportMarkersProps) {
+export function ReportMarkers({ reports, onReportClick }: ReportMarkersProps) {
 	return (
 		<>
 			{reports.map((report) => {
@@ -44,12 +39,9 @@ export function ReportMarkers({
 							onReportClick?.(report);
 						}}
 					>
-						<div className="relative cursor-pointer group after:absolute after:-inset-2 after:content-['']"
-						     onMouseEnter={() => onReportHover?.(report)}
-							 onMouseLeave={() => onReportHover?.(null)}
-						>
-							<div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-background shadow-retro transition-transform group-hover:-translate-y-1 group-hover:bg-accent group-hover:shadow-retro-big">
-								<IconComponent className="h-5 w-5 text-foreground group-hover:text-accent-foreground" />
+						<div className="relative cursor-pointer group after:absolute after:-inset-2 after:content-['']">
+							<div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-background shadow-retro transition-all group-hover:-translate-y-1 group-hover:bg-accent group-hover:shadow-retro-big">
+								<IconComponent className="h-5 w-5 text-foreground transition-colors group-hover:text-accent-foreground" />
 							</div>
 						</div>
 					</Marker>

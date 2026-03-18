@@ -1,5 +1,5 @@
 import { api } from "@urban-fix/backend/convex/_generated/api";
-import { MIN_ZOOM_LEVEL, type ReportWithLocationType } from "@urban-fix/config";
+import { MIN_ZOOM_LEVEL, type ReportDetails } from "@urban-fix/config";
 import { useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 
@@ -17,9 +17,7 @@ export function useNearbyReports(
 			: "skip",
 	);
 
-	const [displayedReports, setDisplayedReports] = useState<
-		ReportWithLocationType[]
-	>([]);
+	const [displayedReports, setDisplayedReports] = useState<ReportDetails[]>([]);
 
 	// this fixes the report flashing problem, it retains passed reports until a new one is recived, never setting the reports to undefined.
 	useEffect(() => {

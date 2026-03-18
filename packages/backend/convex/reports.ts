@@ -1,12 +1,18 @@
 import {
+	BATCH_SIZE,
 	CATEGORY_TYPES,
 	ERRORS,
+	MAX_SEARCH_RADIUS_METERS,
 	METERS_PER_DEGREE,
 	MIN_DISTANCE_REPORT_DETECTION_METERS,
 	MIN_ZOOM_LEVEL,
+	PAGE_SIZE,
+	type ReportDetails,
 	type ReportWithLocationType,
+	STATUS_TYPES,
 } from "@urban-fix/config";
 import { ConvexError, v } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { haversineMeters, toRadians } from "./helpers";
 
@@ -22,7 +28,6 @@ export const createReport = mutation({
 	},
 	handler: async (ctx, args) => {
 		const identity = await ctx.auth.getUserIdentity();
-
 		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
 
 		const user = await ctx.db
@@ -59,6 +64,9 @@ export const getNearbyReports = query({
 		zoom: v.number(),
 	},
 	handler: async (ctx, args) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
+
 		if (args.zoom < MIN_ZOOM_LEVEL)
 			throw new ConvexError({ code: ERRORS.INVALID_ARGUMENT });
 
@@ -110,6 +118,7 @@ export const getNearbyReports = query({
 					.collect();
 
 				for (const report of localReports) {
+					const reporter = await ctx.db.get(report.user_id);
 					reportsWithLocations.push({
 						...report,
 						latitude: loc.latitude,
@@ -117,13 +126,229 @@ export const getNearbyReports = query({
 						address: loc.address,
 						photo_url: loc.photo_url,
 						distanceMeters: loc.distanceMeters,
+						reporterName: reporter?.givenName,
 					});
 				}
 			}),
 		);
 
-		return reportsWithLocations.sort(
+		const currentUser = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		const reportsWithUpvotes: ReportDetails[] = await Promise.all(
+			reportsWithLocations.map(async (report) => {
+				let hasUpvoted = false;
+
+				if (currentUser) {
+					const existingUpvote = await ctx.db
+						.query("user_upvotes")
+						.withIndex("by_user_and_report", (q) =>
+							q.eq("user_id", currentUser._id).eq("report_id", report._id),
+						)
+						.first();
+
+					hasUpvoted = !!existingUpvote;
+				}
+
+				return {
+					...report,
+					hasUpvoted,
+				};
+			}),
+		);
+
+		return reportsWithUpvotes.sort(
 			(a, b) => a.distanceMeters - b.distanceMeters,
 		);
+	},
+});
+
+export const getPaginatedReportsForListView = query({
+	args: {
+		userLat: v.optional(v.number()),
+		userLng: v.optional(v.number()),
+		cursor: v.optional(v.number()),
+		status: v.optional(v.union(...STATUS_TYPES.map((s) => v.literal(s)))),
+		category: v.optional(v.union(...CATEGORY_TYPES.map((c) => v.literal(c)))),
+		searchQuery: v.optional(v.string()),
+	},
+	handler: async (ctx, args) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
+
+		let currentUser: Doc<"users"> | null;
+		if (identity) {
+			currentUser = await ctx.db
+				.query("users")
+				.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+				.unique();
+		}
+
+		const UOB_LAT = 52.453;
+		const UOB_LNG = -1.928;
+
+		const lat = args.userLat ?? UOB_LAT;
+		const lng = args.userLng ?? UOB_LNG;
+
+		const currentOffset = args.cursor ?? 0;
+		const targetLimit = currentOffset + PAGE_SIZE;
+
+		const latOffset = MAX_SEARCH_RADIUS_METERS / METERS_PER_DEGREE;
+		const latMin = lat - latOffset;
+		const latMax = lat + latOffset;
+
+		const lngOffset =
+			MAX_SEARCH_RADIUS_METERS /
+			(METERS_PER_DEGREE * Math.cos(lat * (Math.PI / 180)));
+		const lngMin = lng - lngOffset;
+		const lngMax = lng + lngOffset;
+
+		const roughLocations = await ctx.db
+			.query("locations")
+			.withIndex("by_latitude", (q) =>
+				q.gte("latitude", latMin).lte("latitude", latMax),
+			)
+			.collect();
+
+		const validLocations = [];
+		for (const location of roughLocations) {
+			if (location.longitude < lngMin || location.longitude > lngMax) continue;
+
+			const distanceMeters = haversineMeters(
+				lat,
+				lng,
+				location.latitude,
+				location.longitude,
+			);
+
+			if (distanceMeters <= MAX_SEARCH_RADIUS_METERS) {
+				validLocations.push({ ...location, distanceMeters });
+			}
+		}
+
+		validLocations.sort((a, b) => a.distanceMeters - b.distanceMeters);
+
+		const reportsWithLocations: ReportWithLocationType[] = [];
+
+		// loop through valid locations in chunks
+		for (let i = 0; i < validLocations.length; i += BATCH_SIZE) {
+			if (reportsWithLocations.length >= targetLimit) break;
+
+			const batch = validLocations.slice(i, i + BATCH_SIZE);
+
+			const batchResults = await Promise.all(
+				batch.map(async (loc) => {
+					const localReports = await ctx.db
+						.query("reports")
+						.withIndex("by_location_id", (q) => q.eq("location_id", loc._id))
+						.collect();
+
+					const filteredLocalReports = [];
+					for (const report of localReports) {
+						if (args.status && report.status !== args.status) continue;
+						if (args.category && report.category !== args.category) continue;
+
+						if (args.searchQuery) {
+							const queryStr = args.searchQuery.toLowerCase();
+							const combinedText =
+								`${report.title} ${report.description || ""} ${loc.address || ""}`.toLowerCase();
+							if (!combinedText.includes(queryStr)) continue;
+						}
+
+						const reporter = await ctx.db.get(report.user_id);
+						filteredLocalReports.push({
+							...report,
+							latitude: loc.latitude,
+							longitude: loc.longitude,
+							address: loc.address,
+							photo_url: loc.photo_url,
+							distanceMeters: loc.distanceMeters,
+							reporterName: reporter?.givenName,
+						});
+					}
+					return filteredLocalReports;
+				}),
+			);
+
+			for (const locationReports of batchResults) {
+				reportsWithLocations.push(...locationReports);
+			}
+		}
+
+		const page = reportsWithLocations.slice(currentOffset, targetLimit);
+
+		const pageWithUpvotes: ReportDetails[] = await Promise.all(
+			page.map(async (report) => {
+				let hasUpvoted = false;
+
+				if (currentUser) {
+					const existingUpvote = await ctx.db
+						.query("user_upvotes")
+						.filter((q) => q.eq(q.field("user_id"), currentUser._id))
+						.filter((q) => q.eq(q.field("report_id"), report._id))
+						.first();
+
+					hasUpvoted = !!existingUpvote;
+				}
+
+				return {
+					...report,
+					hasUpvoted,
+				};
+			}),
+		);
+
+		const hasMore = reportsWithLocations.length > targetLimit;
+
+		return {
+			page: pageWithUpvotes,
+			nextCursor: hasMore ? targetLimit : null,
+		};
+	},
+});
+
+export const toggleUpvote = mutation({
+	args: {
+		reportId: v.id("reports"),
+	},
+	handler: async (ctx, args) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
+
+		const user = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		if (!user) throw new Error(ERRORS.USER_NOT_FOUND);
+
+		const report = await ctx.db.get(args.reportId);
+		if (!report) throw new Error(ERRORS.REPORT_NOT_FOUND);
+
+		const existingUpvote = await ctx.db
+			.query("user_upvotes")
+			.withIndex("by_user_and_report", (q) =>
+				q.eq("user_id", user._id).eq("report_id", args.reportId),
+			)
+			.first();
+
+		// delete if the user has an upvote
+		if (existingUpvote) {
+			await ctx.db.delete(existingUpvote._id);
+			await ctx.db.patch(args.reportId, {
+				upvote_count: report.upvote_count - 1,
+			});
+			return;
+		}
+
+		await ctx.db.insert("user_upvotes", {
+			user_id: user._id,
+			report_id: args.reportId,
+		});
+		await ctx.db.patch(args.reportId, {
+			upvote_count: report.upvote_count + 1,
+		});
 	},
 });
