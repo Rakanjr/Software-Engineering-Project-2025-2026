@@ -11,18 +11,21 @@ const AccountButton = () => {
   const [open, setOpen] = useState(false);
 
   const items = [
+    {label: "My Account"},
     theme === "dark"
       ? {
           label: "Light Mode",
           icon: <Sun size={20} />,
+          dividerAbove: true,
         }
       : {
           label: "Dark Mode",
           icon: <Moon size={20} />,
+          dividerAbove: true,
         },
     { label: "Settings", icon: <Settings size={20} /> },
     { label: "Help & Support", icon: <Question size={20} /> },
-    { label: "Logout", icon: <LogOut size={20} /> },
+    { label: "Logout", icon: <LogOut size={20} />, danger: true, dividerAbove: true},
   ];
 
   return (
