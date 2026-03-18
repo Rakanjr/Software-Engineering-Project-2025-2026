@@ -1,5 +1,4 @@
-import type { ReportWithLocationType } from "@urban-fix/config";
-import { CATEGORY_ICONS } from "@urban-fix/config";
+import { CATEGORY_ICONS, type ReportDetailsType } from "@urban-fix/config";
 import {
 	Building,
 	HelpCircle,
@@ -17,8 +16,8 @@ const iconMap: Record<string, React.ElementType> = {
 };
 
 interface ReportMarkersProps {
-	reports: ReportWithLocationType[];
-	onReportClick?: (report: ReportWithLocationType) => void;
+	reports: ReportDetailsType[];
+	onReportClick?: (report: ReportDetailsType) => void;
 }
 
 export function ReportMarkers({ reports, onReportClick }: ReportMarkersProps) {

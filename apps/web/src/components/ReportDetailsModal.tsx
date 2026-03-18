@@ -1,13 +1,13 @@
 import { api } from "@urban-fix/backend/convex/_generated/api";
 import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
-import type { ReportDetails } from "@urban-fix/config";
+import type { ReportDetailsType } from "@urban-fix/config";
 import { ArrowUp, Calendar, MapPin, User } from "lucide-react";
 import { useEffect } from "react";
 import { useErrorCatchingMutation } from "@/hooks/useErrorCatchingMutation";
 import { ModalCloseButton } from "./ModalCloseButton";
 
 interface ReportDetailsModalProps {
-	activeReport: ReportDetails | null;
+	activeReport: ReportDetailsType | null;
 	onClose: () => void;
 }
 

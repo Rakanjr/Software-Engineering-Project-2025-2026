@@ -32,7 +32,7 @@ export const NOTIFICATION_TYPES = [
 ] as const;
 export type notification_type = (typeof NOTIFICATION_TYPES)[number];
 
-export type ReportDetails = Doc<"reports"> &
+export type ReportDetailsType = Doc<"reports"> &
 	Omit<Doc<"locations">, "_id" | "_creationTime"> & {
 		distanceMeters: number;
 		reporterName?: string;
