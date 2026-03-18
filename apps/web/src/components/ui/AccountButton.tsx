@@ -51,7 +51,7 @@ const AccountButton = () => {
                 break;
 
               case "Settings":
-                console.log("Go to settings");
+                console.log("Opens settings")
                 break;
 
               case "Help & Support":
