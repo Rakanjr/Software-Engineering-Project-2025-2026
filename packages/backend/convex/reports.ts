@@ -1,10 +1,14 @@
 import {
+	BATCH_SIZE,
 	CATEGORY_TYPES,
 	ERRORS,
+	MAX_SEARCH_RADIUS_METERS,
 	METERS_PER_DEGREE,
 	MIN_DISTANCE_REPORT_DETECTION_METERS,
 	MIN_ZOOM_LEVEL,
+	PAGE_SIZE,
 	type ReportWithLocationType,
+	STATUS_TYPES,
 } from "@urban-fix/config";
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
@@ -125,5 +129,116 @@ export const getNearbyReports = query({
 		return reportsWithLocations.sort(
 			(a, b) => a.distanceMeters - b.distanceMeters,
 		);
+	},
+});
+
+export const getPaginatedReportsForListView = query({
+	args: {
+		userLat: v.optional(v.number()),
+		userLng: v.optional(v.number()),
+		cursor: v.optional(v.number()),
+		status: v.optional(v.union(...STATUS_TYPES.map((s) => v.literal(s)))),
+		category: v.optional(v.union(...CATEGORY_TYPES.map((c) => v.literal(c)))),
+		searchQuery: v.optional(v.string()),
+	},
+	handler: async (ctx, args) => {
+		const UOB_LAT = 52.453;
+		const UOB_LNG = -1.928;
+
+		const lat = args.userLat ?? UOB_LAT;
+		const lng = args.userLng ?? UOB_LNG;
+
+		const currentOffset = args.cursor ?? 0;
+		const targetLimit = currentOffset + PAGE_SIZE;
+
+		const latOffset = MAX_SEARCH_RADIUS_METERS / METERS_PER_DEGREE;
+		const latMin = lat - latOffset;
+		const latMax = lat + latOffset;
+
+		const lngOffset =
+			MAX_SEARCH_RADIUS_METERS /
+			(METERS_PER_DEGREE * Math.cos(lat * (Math.PI / 180)));
+		const lngMin = lng - lngOffset;
+		const lngMax = lng + lngOffset;
+
+		const roughLocations = await ctx.db
+			.query("locations")
+			.withIndex("by_latitude", (q) =>
+				q.gte("latitude", latMin).lte("latitude", latMax),
+			)
+			.collect();
+
+		const validLocations = [];
+		for (const location of roughLocations) {
+			if (location.longitude < lngMin || location.longitude > lngMax) continue;
+
+			const distanceMeters = haversineMeters(
+				lat,
+				lng,
+				location.latitude,
+				location.longitude,
+			);
+
+			if (distanceMeters <= MAX_SEARCH_RADIUS_METERS) {
+				validLocations.push({ ...location, distanceMeters });
+			}
+		}
+
+		validLocations.sort((a, b) => a.distanceMeters - b.distanceMeters);
+
+		const reportsWithLocations: ReportWithLocationType[] = [];
+
+		// loop through valid locations in chunks
+		for (let i = 0; i < validLocations.length; i += BATCH_SIZE) {
+			// early exit if we already have enough reports
+			if (reportsWithLocations.length >= targetLimit) break;
+
+			const batch = validLocations.slice(i, i + BATCH_SIZE);
+
+			const batchResults = await Promise.all(
+				batch.map(async (loc) => {
+					const localReports = await ctx.db
+						.query("reports")
+						.withIndex("by_location_id", (q) => q.eq("location_id", loc._id))
+						.collect();
+
+					const filteredLocalReports = [];
+					for (const report of localReports) {
+						if (args.status && report.status !== args.status) continue;
+						if (args.category && report.category !== args.category) continue;
+
+						if (args.searchQuery) {
+							const queryStr = args.searchQuery.toLowerCase();
+							const combinedText =
+								`${report.title} ${report.description || ""} ${loc.address || ""}`.toLowerCase();
+							if (!combinedText.includes(queryStr)) continue;
+						}
+
+						filteredLocalReports.push({
+							...report,
+							latitude: loc.latitude,
+							longitude: loc.longitude,
+							address: loc.address,
+							photo_url: loc.photo_url,
+							distanceMeters: loc.distanceMeters,
+						});
+					}
+					return filteredLocalReports;
+				}),
+			);
+
+			for (const locationReports of batchResults) {
+				reportsWithLocations.push(...locationReports);
+			}
+		}
+
+		const page = reportsWithLocations.slice(currentOffset, targetLimit);
+
+		const hasMore = reportsWithLocations.length > targetLimit;
+
+		return {
+			page,
+			nextCursor: hasMore ? targetLimit : null,
+		};
 	},
 });
