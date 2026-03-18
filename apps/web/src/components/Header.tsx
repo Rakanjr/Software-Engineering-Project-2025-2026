@@ -1,13 +1,21 @@
-import { Bell, List, Map as MapIcon, Moon, Sun, Eye, EyeOff } from "lucide-react";
+import { Bell, List, Map as MapIcon, Moon, Sun, User, Settings, MessageCircleQuestion as Question,LogOut} from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "./theme-provider";
-import { BodyText, PageTitle } from "./ui/Typography";
 import { RetroIconButton } from "./ui/RetroIconButton";
+import DropDown from "./ui/dropdown";
+import AccountButton from "./ui/AccountButton";
+import { BodyText, PageTitle } from "./ui/Typography";
 
-export function Header() {
-	const { theme, setTheme } = useTheme();
+interface HeaderProps {
+	activeView: "map" | "list";
+	onViewChange: (view: "map" | "list") => void;
+}
+
+
+
+export function Header({ activeView, onViewChange}: HeaderProps) {
 	const [view, setView] = useState<"map" | "list">("map");
-
+	
 	return (
 		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-border bg-background gap-4">
 			<div className="flex flex-col w-full sm:w-auto">
@@ -22,9 +30,9 @@ export function Header() {
 			<div className="flex items-center gap-4 ml-auto">
 				<div className="flex rounded-md border-2 border-border overflow-hidden shadow-retro bg-background">
 					<button
-						onClick={() => setView("map")}
+						onClick={() => onViewChange("map")}
 						className={`flex items-center gap-2 px-5 py-2 font-medium transition-colors ${
-							view === "map"
+							activeView === "map"
 								? "bg-primary text-primary-foreground hover:bg-primary/90"
 								: "text-foreground hover:bg-muted"
 						}`}
@@ -34,9 +42,9 @@ export function Header() {
 					</button>
 					<div className="w-0.5 bg-foreground" />
 					<button
-						onClick={() => setView("list")}
+						onClick={() => onViewChange("list")}
 						className={`flex items-center gap-2 px-4 py-2 font-medium transition-colors ${
-							view === "list"
+							activeView === "list"
 								? "bg-primary text-primary-foreground hover:bg-primary/90"
 								: "text-foreground hover:bg-muted"
 						}`}
@@ -53,27 +61,10 @@ export function Header() {
 					</div>
 				</div>
 
-				<RetroIconButton
-					onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-					aria-label="Toggle theme"
-				>
-					{theme === "dark" ? (
-						<Sun size={20} className="text-foreground" />
-					) : (
-						<Moon size={20} className="text-foreground" />
-					)}
-				</RetroIconButton>
+{/* ! changing dark theme button to a drop down for user settings */}
+				
+				<AccountButton />
 
-				<RetroIconButton
-					onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-					aria-label="Toggle theme"
-				>
-					{theme === "dark" ? (
-						<EyeOff size={20} className="text-foreground" />
-					) : (
-						<Eye size={20} className="text-foreground" />
-					)}
-				</RetroIconButton>
 			</div>
 		</header>
 	);

@@ -1,5 +1,6 @@
+import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 import { useTheme } from "next-themes";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import MapGL, {
 	GeolocateControl,
 	type MapLayerMouseEvent,
@@ -9,22 +10,24 @@ import MapGL, {
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLES, MIN_ZOOM_LEVEL } from "@urban-fix/config";
 import { MapPin } from "lucide-react";
-import { useMapState } from "@/hooks/map/useMapState";
+import type { useMapState } from "@/hooks/map/useMapState";
 import { useNearbyReports } from "@/hooks/map/useNearbyReports";
 import { MapActionButtons } from "./map/MapActionButtons";
 import { MapLegend } from "./map/MapLegend";
 import { MapLocateButton } from "./map/MapLocateButton";
 import { MapStatusHeader } from "./map/MapStatusHeader";
 import { ReportMarkers } from "./map/ReportMarkers";
+import { ReportDetailsModal } from "./ReportDetailsModal";
 
 interface MapViewProps {
 	onOpenReportModal: (
 		coords: { lat: number; lng: number; address?: string } | null,
 		isLoading?: boolean,
 	) => void;
+	mapState: ReturnType<typeof useMapState>;
 }
 
-export function MapView({ onOpenReportModal }: MapViewProps) {
+export function MapView({ onOpenReportModal, mapState }: MapViewProps) {
 	const { resolvedTheme } = useTheme();
 	const geoControlRef = useRef<maplibregl.GeolocateControl>(null);
 
@@ -40,9 +43,17 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 		isMapReady,
 		setIsMapReady,
 		reverseGeocode,
-	} = useMapState();
+	} = mapState;
 
 	const displayedReports = useNearbyReports(queryArea);
+
+	const [activeReportId, setActiveReportId] = useState<Id<"reports"> | null>(
+		null,
+	);
+
+	const activeReport = useMemo(() => {
+		return displayedReports.find((r) => r._id === activeReportId) || null;
+	}, [displayedReports, activeReportId]);
 
 	const currentMapStyle = useMemo(() => {
 		return resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light;
@@ -87,6 +98,7 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 
 	const handleMapClick = useCallback(
 		(e: MapLayerMouseEvent) => {
+			setActiveReportId(null);
 			setPinnedCoords({
 				lat: e.lngLat.lat,
 				lng: e.lngLat.lng,
@@ -140,6 +152,11 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 				currentLocationString={currentLocationString}
 			/>
 
+			<ReportDetailsModal
+				activeReport={activeReport}
+				onClose={() => setActiveReportId(null)}
+			/>
+
 			<MapLocateButton
 				isMapReady={isMapReady && !!currentCoords}
 				onClick={handleLocateMe}
@@ -189,7 +206,12 @@ export function MapView({ onOpenReportModal }: MapViewProps) {
 					</Marker>
 				)}
 
-				<ReportMarkers reports={displayedReports} />
+				<ReportMarkers
+					reports={displayedReports}
+					onReportClick={(report) =>
+						setActiveReportId(report._id as Id<"reports">)
+					}
+				/>
 			</MapGL>
 		</div>
 	);

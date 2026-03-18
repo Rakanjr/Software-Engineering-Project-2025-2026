@@ -1,4 +1,3 @@
-import { MIN_ZOOM_LEVEL } from "@urban-fix/config";
 import { useCallback, useState } from "react";
 
 export function useMapState() {

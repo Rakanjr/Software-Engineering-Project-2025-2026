@@ -73,6 +73,7 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 			description: data.description,
 			latitude: coords.lat,
 			longitude: coords.lng,
+			address: coords.address,
 		});
 		handleClose();
 	};
