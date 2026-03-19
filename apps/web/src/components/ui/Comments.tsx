@@ -1,5 +1,6 @@
 import { useState } from "react";
 import React from "react";
+import type { isFileLoadingAllowed } from "vite";
 
 // ! https://www.pluralsight.com/resources/blog/guides/how-to-enter-key-event-handler-on-a-react-bootstrap-input-component
 
@@ -8,7 +9,7 @@ function Comments() {
 
   type Comment = {
     text: string;
-    date: string;
+    createdAt: number;
   };
 
   const [comments, setComments] = useState<Comment[]>([]);
@@ -17,7 +18,7 @@ function Comments() {
     if (event.key === "Enter" && text.trim() !== "") {
         const newComment = {
             text: text.trim(),
-            date: new Date().toLocaleTimeString()
+            createdAt: Date.now(),
         };
 
         setComments((prev) => [newComment, ...prev]);
@@ -25,6 +26,31 @@ function Comments() {
     }
     
   };
+
+  // ! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/now#:~:text=The%20Date.,January%201%2C%201970%2C%20UTC.
+  // ! Date.now() returns number of miliseconds since epoch. This means to get seconds we must do current time minus comment time then divided by 1000
+  // ! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor 
+
+  const calculateTime = (timestamp:number) => {
+    const seconds = Math.floor((Date.now() - timestamp) / 1000);
+    if (seconds < 60) return "just now";
+
+    const minutes = Math.floor(seconds/60);
+    if (minutes < 60) {
+        if (minutes == 1) return minutes.toString() + " min ago";
+        else return minutes.toString() + " mins ago";
+    }
+
+    const hours = Math.floor(minutes/60);
+    if (hours < 24) {
+        if (hours == 1) return hours.toString() + " hour ago";
+        else return hours.toString() + " hours ago";
+    }
+
+    const days = Math.floor(hours/24);
+    if (days == 1) return days.toString() + " day ago";
+    else return days.toString() + " days ago";
+  }
 
   const currentDate = new Date().toDateString();
 
@@ -40,7 +66,7 @@ function Comments() {
                 {comment.text}
             </div>
             <div className="text-black text-xs mt-1 ">
-                {comment.date}
+                {calculateTime(comment.createdAt)}
             </div>
           </div>
         ))}
