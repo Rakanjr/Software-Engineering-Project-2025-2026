@@ -16,6 +16,7 @@ import DropDown from "./ui/dropdown";
 import AccountButton from "./ui/AccountButton";
 import { BodyText, PageTitle } from "./ui/Typography";
 import ViewSelectorButton from "./ui/ViewSelectorButton";
+import { NotificationsDropdown } from "./ui/NotificationsDropdown";
 
 interface HeaderProps {
 	activeView: "map" | "list";
@@ -76,11 +77,8 @@ export function Header({ activeView, onViewChange }: HeaderProps) {
 					</button>
 
 					{showNotifications && (
-						<div className="absolute right-0 mt-2 w-80 bg-background border-2 border-border rounded-lg shadow-retro z-50 p-4">
-							<p className="font-semibold text-foreground">Notifications</p>
-							<p className="text-sm text-muted-foreground mt-2">
-								To be implemented
-							</p>
+						<div className="absolute right-0 mt-2 z-50">
+							<NotificationsDropdown />
 						</div>
 					)}
 				</div>

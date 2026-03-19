@@ -1,0 +1,69 @@
+type Notification = {
+	id: number;
+	title: string;
+	message: string;
+	time: string;
+	read: boolean;
+};
+
+const TempNotifications: Notification[] = [
+	{
+		id: 1,
+		title: "New Issue Reported",
+		message: "A new issue has been reported in your area.",
+		time: "2nd Mar, 10:30",
+		read: false,
+	},
+	{
+		id: 2,
+		title: "Issue Resolved",
+		message: "An issue you reported has been resolved.",
+		time: "1st Mar, 14:20",
+		read: false,
+	},
+];
+
+function NotificationsDropdown() {
+	return (
+		<div className="w-80 rounded-lg border-2 border-border bg-background shadow-retro overflow-hidden">
+			<div className="border-b-2 border-border px-4 py-3">
+				<h2 className="text-lg font-semibold text-foreground">Notifications</h2>
+			</div>
+
+			{TempNotifications.map((notification) => (
+				<div
+					key={notification.id}
+					className={`border-b border-border px-4 py-4 ${!notification.read ? "bg-muted/40" : "bg-background"}`}
+				>
+					<div className="flex items-start gap-3">
+						<div className="mt-1">
+							{!notification.read ? (
+								<div className="w-3 h-3 bg-destructive rounded-full" />
+							) : (
+								<div className="w-3 h-3 bg-muted rounded-full" />
+							)}
+						</div>
+
+						<div>
+							<p className="font-medium text-foreground">
+								{notification.title}
+							</p>
+							<p className="text-sm text-muted-foreground">
+								{notification.message}
+							</p>
+							<p className="text-xs text-muted-foreground mt-1">
+								{notification.time}
+							</p>
+						</div>
+					</div>
+				</div>
+			))}
+
+			<button className="w-full text-center py-3 text-sm font-medium text-primary hover:bg-primary/10 transition-colors">
+				Mark all as read
+			</button>
+		</div>
+	);
+}
+
+export { NotificationsDropdown };
