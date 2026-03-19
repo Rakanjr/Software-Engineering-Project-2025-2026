@@ -1,6 +1,6 @@
 import { SignInButton } from "@clerk/clerk-react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
+import { Authenticated, AuthLoading, Unauthenticated, useQuery } from "convex/react";
 import { ViewContainer } from "@/components/ViewContainer";
 import { SyncUser } from "@/components/SyncUser";
 
