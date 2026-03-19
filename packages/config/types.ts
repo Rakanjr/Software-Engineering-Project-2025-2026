@@ -38,3 +38,8 @@ export type ReportDetailsType = Doc<"reports"> &
 		reporterName?: string;
 		hasUpvoted: boolean;
 	};
+
+export type CommentDetials = Doc<"comments"> & {
+	text: string;
+	createdAt: number;
+}
