@@ -1,10 +1,15 @@
-type Notification = {
+export type Notification = {
 	id: number;
 	title: string;
 	message: string;
 	time: string;
 	read: boolean;
 };
+
+interface NotificationsDropdownProps {
+	notifications: Notification[];
+	onNotificationClick: (id: number) => void;
+}
 
 const TempNotifications: Notification[] = [
 	{
@@ -23,47 +28,60 @@ const TempNotifications: Notification[] = [
 	},
 ];
 
-function NotificationsDropdown() {
+function NotificationsDropdown({
+	notifications,
+	onNotificationClick,
+}: NotificationsDropdownProps) {
 	return (
 		<div className="w-80 rounded-lg border-2 border-border bg-background shadow-retro overflow-hidden">
 			<div className="border-b-2 border-border px-4 py-3">
 				<h2 className="text-lg font-semibold text-foreground">Notifications</h2>
 			</div>
 
-			{TempNotifications.map((notification) => (
-				<div
-					key={notification.id}
-					className={`border-b border-border px-4 py-4 ${!notification.read ? "bg-muted/40" : "bg-background"}`}
-				>
-					<div className="flex items-start gap-3">
-						<div className="mt-1">
-							{!notification.read ? (
-								<div className="w-3 h-3 bg-destructive rounded-full" />
-							) : (
-								<div className="w-3 h-3 bg-muted rounded-full" />
-							)}
-						</div>
-
-						<div>
-							<p className="font-medium text-foreground">
-								{notification.title}
-							</p>
-							<p className="text-sm text-muted-foreground">
-								{notification.message}
-							</p>
-							<p className="text-xs text-muted-foreground mt-1">
-								{notification.time}
-							</p>
-						</div>
-					</div>
+			{notifications.length === 0 ? (
+				<div className="px-4 py-6 text-sm text-muted-foreground text-center">
+					No notifications
 				</div>
-			))}
+			) : (
+				notifications.map((notification) => (
+					<button
+						key={notification.id}
+						onClick={() => onNotificationClick(notification.id)}
+						className={`border-b border-border px-4 py-4 ${!notification.read ? "bg-muted/40" : "bg-background"}`}
+					>
+						<div className="flex items-start gap-3">
+							<div className="mt-1">
+								{!notification.read ? (
+									<div className="w-3 h-3 bg-destructive rounded-full" />
+								) : (
+									<div className="w-3 h-3 bg-muted rounded-full" />
+								)}
+							</div>
 
-			<button className="w-full text-center py-3 text-sm font-medium text-primary hover:bg-primary/10 transition-colors">
-				Mark all as read
-			</button>
+							<div>
+								<p className="font-medium text-foreground">
+									{notification.title}
+								</p>
+								<p className="text-sm text-muted-foreground">
+									{notification.message}
+								</p>
+								<p className="text-xs text-muted-foreground mt-1">
+									{notification.time}
+								</p>
+							</div>
+						</div>
+					</button>
+				))
+			)}
+
+			{notifications.length > 0 && (
+				<button className="w-full text-center py-3 text-sm font-medium text-primary hover:bg-primary/10 transition-colors">
+					Mark all as read
+				</button>
+			)}
 		</div>
 	);
 }
 
 export { NotificationsDropdown };
+export { TempNotifications };

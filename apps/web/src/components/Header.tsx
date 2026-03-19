@@ -16,7 +16,11 @@ import DropDown from "./ui/dropdown";
 import AccountButton from "./ui/AccountButton";
 import { BodyText, PageTitle } from "./ui/Typography";
 import ViewSelectorButton from "./ui/ViewSelectorButton";
-import { NotificationsDropdown } from "./ui/NotificationsDropdown";
+import {
+	NotificationsDropdown,
+	TempNotifications,
+	type Notification,
+} from "./ui/NotificationsDropdown";
 
 interface HeaderProps {
 	activeView: "map" | "list";
@@ -26,6 +30,20 @@ interface HeaderProps {
 export function Header({ activeView, onViewChange }: HeaderProps) {
 	const [view, setView] = useState<"map" | "list">("map");
 	const [showNotifications, setShowNotifications] = useState(false);
+	const [notifications, setNotifications] =
+		useState<Notification[]>(TempNotifications);
+	const unreadNotifications = notifications.filter(
+		(notification) => !notification.read,
+	);
+	const unreadCount = unreadNotifications.length;
+
+	const handleNotificationClick = (id: number) => {
+		setNotifications((prev) =>
+			prev.map((notification) =>
+				notification.id === id ? { ...notification, read: true } : notification,
+			),
+		);
+	};
 
 	return (
 		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-border bg-background gap-4">
@@ -71,14 +89,19 @@ export function Header({ activeView, onViewChange }: HeaderProps) {
 						className="relative cursor-pointer hover:opacity-80 transition-opacity flex items-center justify-center p-2"
 					>
 						<Bell size={24} className="text-foreground" />
-						<div className="absolute top-1 right-1 w-4 h-4 bg-destructive rounded-full flex items-center justify-center text-xs font-bold text-destructive-foreground border-2 border-background">
-							2
-						</div>
+						{unreadCount > 0 && (
+							<div className="absolute top-1 right-1 w-4 h-4 bg-destructive rounded-full flex items-center justify-center text-xs font-bold text-destructive-foreground border-2 border-background">
+								{unreadCount}
+							</div>
+						)}
 					</button>
 
 					{showNotifications && (
 						<div className="absolute right-0 mt-2 z-50">
-							<NotificationsDropdown />
+							<NotificationsDropdown
+								notifications={unreadNotifications}
+								onNotificationClick={handleNotificationClick}
+							/>
 						</div>
 					)}
 				</div>
