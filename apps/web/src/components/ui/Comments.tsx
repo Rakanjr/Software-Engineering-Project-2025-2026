@@ -10,11 +10,10 @@ function Comments({reportId}: {reportId: Id<"reports">}) {
     const {text,setText,comments,addComments,calculateTime} = useCommentsState({reportId});
 
 
-    const handleKeyDown = async (event: React.KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === "Enter") {
-            await addComments(text)
-        }
-    };
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        await addComments(text);
+  };
 
     return (
         <div className="flex flex-col gap-3">
@@ -33,18 +32,18 @@ function Comments({reportId}: {reportId: Id<"reports">}) {
             </div>
             ))}
 
-        <div className="rounded-lg border-2 border-border bg-background px-4 py-3 shadow-retro">
+        <form
+        onSubmit={handleSubmit}
+        className="rounded-lg border-2 border-border bg-background px-4 py-3 shadow-retro"
+      >
             <input
             type="text"
             value={text}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setText(e.target.value)
-            }
-            onKeyDown={handleKeyDown}
+            onChange={(e) => setText(e.target.value)}
             placeholder="Add a comment..."
             className="w-full bg-transparent outline-none"
             />
-        </div>
+        </form>
         </div>
   );
 }
