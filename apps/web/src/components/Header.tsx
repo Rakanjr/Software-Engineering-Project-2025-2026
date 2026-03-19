@@ -9,7 +9,7 @@ import {
 	MessageCircleQuestion as Question,
 	LogOut,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTheme } from "./theme-provider";
 import { RetroIconButton } from "./ui/RetroIconButton";
 import DropDown from "./ui/dropdown";
@@ -32,6 +32,7 @@ export function Header({ activeView, onViewChange }: HeaderProps) {
 	const [showNotifications, setShowNotifications] = useState(false);
 	const [notifications, setNotifications] =
 		useState<Notification[]>(TempNotifications);
+	const notificationsRef = useRef<HTMLDivElement | null>(null);
 	const unreadNotifications = notifications.filter(
 		(notification) => !notification.read,
 	);
@@ -53,6 +54,23 @@ export function Header({ activeView, onViewChange }: HeaderProps) {
 			})),
 		);
 	};
+
+	useEffect(() => {
+		const handleClickOutside = (event: MouseEvent) => {
+			if (
+				notificationsRef.current &&
+				!notificationsRef.current.contains(event.target as Node)
+			) {
+				setShowNotifications(false);
+			}
+		};
+
+		document.addEventListener("mousedown", handleClickOutside);
+
+		return () => {
+			document.removeEventListener("mousedown", handleClickOutside);
+		};
+	}, []);
 
 	return (
 		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-border bg-background gap-4">
@@ -92,7 +110,7 @@ export function Header({ activeView, onViewChange }: HeaderProps) {
 					</button>
 				</div>
 
-				<div className="relative">
+				<div ref={notificationsRef} className="relative">
 					<button
 						onClick={() => setShowNotifications((prev) => !prev)}
 						className="relative cursor-pointer hover:opacity-80 transition-opacity flex items-center justify-center p-2"
