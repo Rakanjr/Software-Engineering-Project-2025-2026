@@ -4,26 +4,35 @@ import { useState } from "react";
 import { api } from "@urban-fix/backend/convex/_generated/api";
 import { useMutation } from "convex/react";
 import { useQueryWithStatus } from "./useQueryWithStatus";
+import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 
 type Comment = {
     text: string;
     createdAt: number;
 };
 
-export function useCommentsState() {
+
+
+
+
+export function useCommentsState({reportId}: {reportId: Id<"reports">}) {
     const [text, setText] = useState<string>("");
-    const {data: comments = [], status} = useQueryWithStatus(api.comments.getComments,{});
+    const {data: comments = [], status} = useQueryWithStatus(api.comments.getByReportId,{reportId});
 
     const createComments = useMutation(api.comments.createComments);
-        
+    
+
+    // * async means the function takes time to finish
+    // * await means the code will pause until the function is finished computing
     const addComments = useCallback(async (newText: string) => {
         await createComments({
+            reportId,
             text: newText.trim(),
             createdAt: Date.now(),
         });
 
         setText("");
-    }, [createComments])
+    }, [createComments, reportId])
     
     // ! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/now#:~:text=The%20Date.,January%201%2C%201970%2C%20UTC.
     // ! Date.now() returns number of miliseconds since epoch. This means to get seconds we must do current time minus comment time then divided by 1000

@@ -2,32 +2,26 @@ import { useState } from "react";
 import React from "react";
 import type { isFileLoadingAllowed } from "vite";
 import { useCommentsState } from "@/hooks/useCommentsState";
+import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 
 // ! https://www.pluralsight.com/resources/blog/guides/how-to-enter-key-event-handler-on-a-react-bootstrap-input-component
 
-function Comments() {
-    const {text,setText,comments,addComments,calculateTime} = useCommentsState();
+function Comments({reportId}: {reportId: Id<"reports">}) {
+    const {text,setText,comments,addComments,calculateTime} = useCommentsState({reportId});
 
-
-    type Comment = {
-        text: string;
-        createdAt: number;
-    };
 
     const handleKeyDown = async (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "Enter") {
             await addComments(text)
-
         }
     };
-        const currentDate = new Date().toDateString();
 
     return (
         <div className="flex flex-col gap-3">
         {comments.length > 0 &&
-            comments.map((comment, index) => (
+            comments.map((comment) => (
             <div
-                key={index}
+                key={comment._id}
                 className="rounded-lg border-2 border-border bg-background px-4 py-3 shadow-retro text-muted-foreground"
             >
                 <div>

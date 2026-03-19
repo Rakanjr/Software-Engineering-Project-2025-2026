@@ -6,23 +6,27 @@ import { v } from "convex/values";
 // * mutation changes database and allows us to insert data
 export const createComments = mutation({
     args: {
+        reportId: v.id("reports"),
         text: v.string(),
         createdAt: v.number()
     },
     handler: async (ctx, args) => {
         await ctx.db.insert("comments", {
+            reportId: args.reportId,
             text: args.text,
             createdAt: args.createdAt
         });
     }
 });
 
-export const getComments = query({
-    args: {},
-    handler: async (ctx) => {
+
+export const getByReportId = query({
+    args: {reportId: v.id("reports")},
+    handler: async (ctx, args) => {
         return await ctx.db
-        .query("comments")
-        .order("desc")
-        .collect();
+            .query("comments")
+            .withIndex("by_reportId", (q) => q.eq("reportId", args.reportId))
+            .order("desc")
+            .collect();
     }
 })
