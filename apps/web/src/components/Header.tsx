@@ -45,6 +45,15 @@ export function Header({ activeView, onViewChange }: HeaderProps) {
 		);
 	};
 
+	const handleMarkAllAsRead = () => {
+		setNotifications((prev) =>
+			prev.map((notification) => ({
+				...notification,
+				read: true,
+			})),
+		);
+	};
+
 	return (
 		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-border bg-background gap-4">
 			<div className="flex flex-col w-full sm:w-auto">
@@ -101,6 +110,7 @@ export function Header({ activeView, onViewChange }: HeaderProps) {
 							<NotificationsDropdown
 								notifications={unreadNotifications}
 								onNotificationClick={handleNotificationClick}
+								onMarkAllAsRead={handleMarkAllAsRead}
 							/>
 						</div>
 					)}

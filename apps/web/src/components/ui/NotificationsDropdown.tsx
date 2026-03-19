@@ -9,6 +9,7 @@ export type Notification = {
 interface NotificationsDropdownProps {
 	notifications: Notification[];
 	onNotificationClick: (id: number) => void;
+	onMarkAllAsRead: () => void;
 }
 
 const TempNotifications: Notification[] = [
@@ -31,6 +32,7 @@ const TempNotifications: Notification[] = [
 function NotificationsDropdown({
 	notifications,
 	onNotificationClick,
+	onMarkAllAsRead,
 }: NotificationsDropdownProps) {
 	return (
 		<div className="w-80 rounded-lg border-2 border-border bg-background shadow-retro overflow-hidden">
@@ -75,7 +77,10 @@ function NotificationsDropdown({
 			)}
 
 			{notifications.length > 0 && (
-				<button className="w-full text-center py-3 text-sm font-medium text-primary hover:bg-primary/10 transition-colors">
+				<button
+					onClick={onMarkAllAsRead}
+					className="w-full text-center py-3 text-sm font-medium text-primary hover:bg-primary/10 transition-colors"
+				>
 					Mark all as read
 				</button>
 			)}
