@@ -59,4 +59,9 @@ export default defineSchema({
 		user_id: v.id("users"),
 		report_id: v.id("reports"),
 	}).index("by_user_and_report", ["user_id", "report_id"]),
+
+	comments: defineTable({
+		text: v.string(),
+		createdAt: v.number()
+	})
 });

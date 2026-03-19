@@ -1,0 +1,61 @@
+// ! code based off Azzams such as useMapState.ts
+import { useCallback } from "react"; // ! explaining useCallBack - https://www.w3schools.com/react/react_usecallback.asp
+import { useState } from "react";
+import { api } from "@urban-fix/backend/convex/_generated/api";
+import { useMutation } from "convex/react";
+import { useQueryWithStatus } from "./useQueryWithStatus";
+
+type Comment = {
+    text: string;
+    createdAt: number;
+};
+
+export function useCommentsState() {
+    const [text, setText] = useState<string>("");
+    const {data: comments = [], status} = useQueryWithStatus(api.comments.getComments,{});
+
+    const createComments = useMutation(api.comments.createComments);
+        
+    const addComments = useCallback(async (newText: string) => {
+        await createComments({
+            text: newText.trim(),
+            createdAt: Date.now(),
+        });
+
+        setText("");
+    }, [createComments])
+    
+    // ! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/now#:~:text=The%20Date.,January%201%2C%201970%2C%20UTC.
+    // ! Date.now() returns number of miliseconds since epoch. This means to get seconds we must do current time minus comment time then divided by 1000
+        // ! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor 
+
+    const calculateTime = useCallback((timestamp: number): string => {
+        const seconds = Math.floor((Date.now() - timestamp) / 1000);
+            if (seconds < 60) return "just now";
+
+            const minutes = Math.floor(seconds/60);
+            if (minutes < 60) {
+                if (minutes == 1) return minutes.toString() + " min ago";
+                else return minutes.toString() + " mins ago";
+            }
+
+            const hours = Math.floor(minutes/60);
+            if (hours < 24) {
+                if (hours == 1) return hours.toString() + " hour ago";
+                else return hours.toString() + " hours ago";
+            }
+
+            const days = Math.floor(hours/24);
+            if (days == 1) return days.toString() + " day ago";
+            else return days.toString() + " days ago";
+    }, [])
+
+    return {
+        text,
+        setText,
+        comments,
+        createComments,
+        addComments,
+        calculateTime
+    }
+}
