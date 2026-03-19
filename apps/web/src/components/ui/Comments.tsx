@@ -5,14 +5,28 @@ import React from "react";
 
 function Comments() {
   const [text, setText] = useState<string>("");
-  const [comments, setComments] = useState<string[]>([]);
+
+  type Comment = {
+    text: string;
+    date: string;
+  };
+
+  const [comments, setComments] = useState<Comment[]>([]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter" && text.trim() !== "") {
-      setComments((prev) => [text.trim(), ...prev]);
-      setText("");
+        const newComment = {
+            text: text.trim(),
+            date: new Date().toLocaleTimeString()
+        };
+
+        setComments((prev) => [newComment, ...prev]);
+        setText("");
     }
+    
   };
+
+  const currentDate = new Date().toDateString();
 
   return (
     <div className="flex flex-col gap-3">
@@ -20,9 +34,14 @@ function Comments() {
         comments.map((comment, index) => (
           <div
             key={index}
-            className="rounded-lg border-2 border-border bg-background px-4 py-3 shadow-retro"
+            className="rounded-lg border-2 border-border bg-background px-4 py-3 shadow-retro text-muted-foreground"
           >
-            {comment}
+            <div>
+                {comment.text}
+            </div>
+            <div className="text-black text-xs mt-1 ">
+                {comment.date}
+            </div>
           </div>
         ))}
 
