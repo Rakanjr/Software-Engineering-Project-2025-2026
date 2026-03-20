@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useErrorCatchingMutation } from "@/hooks/useErrorCatchingMutation";
 import { ModalCloseButton } from "./ModalCloseButton";
 import Comments from "./ui/Comments";
+import CommentsTest from "./ui/CommentsTest";
 
 interface ReportDetailsModalProps {
 	activeReport: ReportDetailsType | null;
@@ -134,8 +135,12 @@ export function ReportDetailsModal({
 						</p>
 					</div>
 
-					<div className="space-y-2">
+					{/* <div className="space-y-2">
 						<Comments reportId={activeReport._id as Id<"reports">}/>
+					</div> */}
+
+					<div className="space-y-2">
+						<CommentsTest/>
 					</div>
 				</div>
 			</div>

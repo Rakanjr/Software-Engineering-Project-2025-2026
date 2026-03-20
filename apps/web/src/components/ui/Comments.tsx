@@ -7,6 +7,13 @@ import DropDown from "./dropdown";
 
 // ! https://www.pluralsight.com/resources/blog/guides/how-to-enter-key-event-handler-on-a-react-bootstrap-input-component
 
+// * hard coded comment for now to check it works
+const commentsTest = {
+    id: 1,
+    items: []
+};
+
+
 function Comments({ reportId }: { reportId: Id<"reports"> }) {
   const { text, setText, comments, addComments, calculateTime } =
     useCommentsState({ reportId });
@@ -20,7 +27,7 @@ function Comments({ reportId }: { reportId: Id<"reports"> }) {
   const handleKeyDown = async (
     event: React.KeyboardEvent<HTMLInputElement>,
   ) => {
-    if (event.key === "Enter") {
+    if (event.key === "Enter") {                        
       await addComments(text);
       setReplyToComment(null);
     }
