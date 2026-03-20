@@ -9,13 +9,12 @@ import { BodyText, PageTitle } from "./ui/Typography";
 interface HeaderProps {
 	activeView: "map" | "list";
 	onViewChange: (view: "map" | "list") => void;
+	accessibility: "standard" | "colourblind";
+	setAccessibility: (layer: "standard" | "colourblind") => void;
 }
 
-
-
-export function Header({ activeView, onViewChange}: HeaderProps) {
-	const [view, setView] = useState<"map" | "list">("map");
-	
+export function Header({ activeView, onViewChange, accessibility, setAccessibility }: HeaderProps) {
+	const [view, setView] = useState<"map" | "list">("map");	
 	return (
 		<header className="flex flex-col sm:flex-row items-center justify-between p-4 border-b-3 border-border bg-background gap-4">
 			<div className="flex flex-col w-full sm:w-auto">
@@ -63,7 +62,10 @@ export function Header({ activeView, onViewChange}: HeaderProps) {
 
 {/* ! changing dark theme button to a drop down for user settings */}
 				
-				<AccountButton />
+				<AccountButton
+					accessibility={accessibility}
+					setAccessibility={setAccessibility}
+				/>
 
 			</div>
 		</header>

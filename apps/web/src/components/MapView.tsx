@@ -25,9 +25,11 @@ interface MapViewProps {
 		isLoading?: boolean,
 	) => void;
 	mapState: ReturnType<typeof useMapState>;
+	accessibility: "standard" | "colourblind";
+	setAccessibility: (layer: "standard" | "colourblind") => void;
 }
 
-export function MapView({ onOpenReportModal, mapState }: MapViewProps) {
+export function MapView({ onOpenReportModal, mapState, accessibility, setAccessibility }: MapViewProps) {
 	const { resolvedTheme } = useTheme();
 	const geoControlRef = useRef<maplibregl.GeolocateControl>(null);
 
@@ -56,8 +58,9 @@ export function MapView({ onOpenReportModal, mapState }: MapViewProps) {
 	}, [displayedReports, activeReportId]);
 
 	const currentMapStyle = useMemo(() => {
+		if (accessibility === "colourblind") return MAP_STYLES.accessible;
 		return resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light;
-	}, [resolvedTheme]);
+		}, [resolvedTheme, accessibility]);
 
 	const handleMapMoveEnd = useCallback(
 		(e: ViewStateChangeEvent) => {

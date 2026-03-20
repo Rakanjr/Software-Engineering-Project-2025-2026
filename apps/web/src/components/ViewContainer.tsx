@@ -7,6 +7,7 @@ import { useMapState } from "@/hooks/map/useMapState";
 
 export function ViewContainer() {
 	const [activeView, setActiveView] = useState<"map" | "list">("map");
+	const [accessibility, setAccessibility] = useState<"standard" | "colourblind">("standard");
 	const mapState = useMapState();
 
 	const [isModalOpen, setIsModalOpen] = useState(false);
@@ -28,10 +29,10 @@ export function ViewContainer() {
 
 	return (
 		<div className="flex flex-col min-h-screen relative">
-			<Header activeView={activeView} onViewChange={setActiveView} />
+			<Header activeView={activeView} onViewChange={setActiveView} accessibility={accessibility} setAccessibility={setAccessibility}/>
 			<main className="flex-1 bg-background">
 				{activeView === "map" ? (
-					<MapView onOpenReportModal={handleOpenModal} mapState={mapState} />
+					<MapView onOpenReportModal={handleOpenModal} mapState={mapState} accessibility={accessibility} setAccessibility={setAccessibility} />
 				) : (
 					<ListView
 						currentCoords={mapState.currentCoords}
