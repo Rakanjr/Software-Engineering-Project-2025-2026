@@ -4,7 +4,7 @@ import { env } from "@urban-fix/env/web";
 import { ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import ReactDOM from "react-dom/client";
-import Loader from "./components/Loader";
+import Loader from "./components/loader";
 import { routeTree } from "./routeTree.gen";
 
 const convex = new ConvexReactClient(env.VITE_CONVEX_URL);

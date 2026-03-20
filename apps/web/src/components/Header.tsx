@@ -14,7 +14,7 @@ import { useTheme } from "./theme-provider";
 import { RetroIconButton } from "./ui/RetroIconButton";
 import DropDown from "./ui/dropdown";
 import AccountButton from "./ui/AccountButton";
-import { BodyText, PageTitle } from "./ui/Typography";
+import { BodyText, PageTitle } from "./ui/typography";
 import ViewSelectorButton from "./ui/ViewSelectorButton";
 import {
 	NotificationsDropdown,
