@@ -5,6 +5,7 @@ import { RetroIconButton } from "./ui/RetroIconButton";
 import DropDown from "./ui/dropdown";
 import AccountButton from "./ui/AccountButton";
 import { BodyText, PageTitle } from "./ui/Typography";
+import ViewSelectorButton from "./ui/ViewSelectorButton";
 
 interface HeaderProps {
 	activeView: "map" | "list";
@@ -61,11 +62,8 @@ export function Header({ activeView, onViewChange, accessibility, setAccessibili
 				</div>
 
 {/* ! changing dark theme button to a drop down for user settings */}
-				
-				<AccountButton
-					accessibility={accessibility}
-					setAccessibility={setAccessibility}
-				/>
+				<ViewSelectorButton/>
+				<AccountButton />
 
 			</div>
 		</header>

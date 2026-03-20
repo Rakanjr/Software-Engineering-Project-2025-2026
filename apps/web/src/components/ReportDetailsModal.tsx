@@ -5,6 +5,7 @@ import { ArrowUp, Calendar, MapPin, User } from "lucide-react";
 import { useEffect } from "react";
 import { useErrorCatchingMutation } from "@/hooks/useErrorCatchingMutation";
 import { ModalCloseButton } from "./ModalCloseButton";
+import Comments from "./ui/Comments";
 
 interface ReportDetailsModalProps {
 	activeReport: ReportDetailsType | null;
@@ -131,6 +132,10 @@ export function ReportDetailsModal({
 						<p className="text-sm leading-6 text-muted-foreground">
 							{activeReport.reporterName || "Unknown reporter"}
 						</p>
+					</div>
+
+					<div className="space-y-2">
+						<Comments reportId={activeReport._id as Id<"reports">}/>
 					</div>
 				</div>
 			</div>
