@@ -3,17 +3,20 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Authenticated, AuthLoading, Unauthenticated, useQuery } from "convex/react";
 import { ViewContainer } from "@/components/ViewContainer";
 import { SyncUser } from "@/components/SyncUser";
+import { ManagementDashboard } from "@/components/ManagementDashboard";
+import { api } from "@urban-fix/backend/convex/_generated/api";
 
 export const Route = createFileRoute("/")({
 	component: RouteComponent,
 });
 
 function RouteComponent() {
+	const currentUser = useQuery(api.users.getCurrentUser);
 	return (
 		<>
 			<Authenticated>
 				<SyncUser />
-				<ViewContainer />
+				{currentUser?.role === "manager" ? (<ManagementDashboard />) : (<ViewContainer />)}
 			</Authenticated>
 
 			<Unauthenticated>
