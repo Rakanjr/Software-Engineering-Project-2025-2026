@@ -63,7 +63,7 @@ export function Header({ activeView, onViewChange, accessibility, setAccessibili
 
 {/* ! changing dark theme button to a drop down for user settings */}
 				<ViewSelectorButton/>
-				<AccountButton />
+				<AccountButton accessibility={accessibility} setAccessibility={setAccessibility} />
 
 			</div>
 		</header>
