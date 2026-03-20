@@ -28,6 +28,17 @@ function CommentsTest() {
     },
   ]);
 
+  // * again code based off tutorial but altered fro tsx and my strutcure
+  const deleteNode = (tree: CommentType[], nodeId: string): CommentType[] => {
+  return tree
+    .filter((node) => node.id !== nodeId)
+    .map((node) => ({
+      ...node,
+      replies: node.replies ? deleteNode(node.replies, nodeId) : [],
+    }));
+};
+
+
   const [openDropDownComment, setOpenDropDownComment] = useState<string | null>(
     null,
   );
@@ -110,10 +121,13 @@ function CommentsTest() {
             <DropDown
               className="left-0 right-auto w-full bg-background text-muted-foreground rounded-lg border-2 border-border shadow-retro p-1"
               itemClassName="px-4 py-3 text-muted-foreground"
-              data={[{ label: "Reply" }]}
+              data={[{ label: "Reply" }, {label: "Delete"}]}
               onSelect={(item) => {
                 if (item.label === "Reply") {
                   setReplyToId(comment.id); 
+                }
+                if (item.label === "Delete") {
+                  setComments((prev) => deleteNode(prev,comment.id))
                 }
                 setOpenDropDownComment(null);
               }}
