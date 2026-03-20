@@ -1,5 +1,5 @@
 export type Notification = {
-	id: number;
+	id: string;
 	title: string;
 	message: string;
 	time: string;
@@ -8,20 +8,20 @@ export type Notification = {
 
 interface NotificationsDropdownProps {
 	notifications: Notification[];
-	onNotificationClick: (id: number) => void;
+	onNotificationClick: (id: string) => void;
 	onMarkAllAsRead: () => void;
 }
 
 const TempNotifications: Notification[] = [
 	{
-		id: 1,
+		id: "1",
 		title: "New Issue Reported",
 		message: "A new issue has been reported in your area.",
 		time: "2nd Mar, 10:30",
 		read: false,
 	},
 	{
-		id: 2,
+		id: "2",
 		title: "Issue Resolved",
 		message: "An issue you reported has been resolved.",
 		time: "1st Mar, 14:20",
@@ -49,10 +49,12 @@ function NotificationsDropdown({
 					<button
 						key={notification.id}
 						onClick={() => onNotificationClick(notification.id)}
-						className={`border-b border-border px-4 py-4 ${!notification.read ? "bg-muted/40" : "bg-background"}`}
+						className={`w-full border-b border-border px-4 py-4 text-left hover:bg-muted/60 transition-colors ${
+							!notification.read ? "bg-muted/40" : "bg-background"
+						}`}
 					>
 						<div className="flex items-start gap-3">
-							<div className="mt-1">
+							<div className="mt-1 shrink-0">
 								{!notification.read ? (
 									<div className="w-3 h-3 bg-destructive rounded-full" />
 								) : (
@@ -60,11 +62,11 @@ function NotificationsDropdown({
 								)}
 							</div>
 
-							<div>
+							<div className="min-w-0 flex-1">
 								<p className="font-medium text-foreground">
 									{notification.title}
 								</p>
-								<p className="text-sm text-muted-foreground">
+								<p className="text-sm text-muted-foreground break-words">
 									{notification.message}
 								</p>
 								<p className="text-xs text-muted-foreground mt-1">

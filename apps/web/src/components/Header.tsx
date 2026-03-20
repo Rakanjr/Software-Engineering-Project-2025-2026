@@ -9,6 +9,7 @@ import {
 	MessageCircleQuestion as Question,
 	LogOut,
 } from "lucide-react";
+
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "./theme-provider";
 import { RetroIconButton } from "./ui/RetroIconButton";
@@ -21,6 +22,8 @@ import {
 	TempNotifications,
 	type Notification,
 } from "./ui/NotificationsDropdown";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "@urban-fix/backend/convex/_generated/api";
 
 interface HeaderProps {
 	activeView: "map" | "list";
@@ -28,32 +31,49 @@ interface HeaderProps {
 }
 
 export function Header({ activeView, onViewChange }: HeaderProps) {
-	const [view, setView] = useState<"map" | "list">("map");
+	const notificationsQuery = useQuery(api.notifications.getMyNotifications);
+	const markAsRead = useMutation(api.notifications.markAsRead);
+	const markAllAsRead = useMutation(api.notifications.markAllAsRead);
+
 	const [showNotifications, setShowNotifications] = useState(false);
 	const [notifications, setNotifications] =
 		useState<Notification[]>(TempNotifications);
+
 	const notificationsRef = useRef<HTMLDivElement | null>(null);
-	const unreadNotifications = notifications.filter(
-		(notification) => !notification.read,
-	);
-	const unreadCount = unreadNotifications.length;
 
-	const handleNotificationClick = (id: number) => {
-		setNotifications((prev) =>
-			prev.map((notification) =>
-				notification.id === id ? { ...notification, read: true } : notification,
-			),
-		);
+	const unreadCount = notificationsQuery?.totalCount ?? 0;
+
+	const handleNotificationClick = async (id: string) => {
+		try {
+			await markAsRead({ notificationId: id as any });
+		} catch (error) {
+			console.error("Failed to mark notification as read", error);
+		}
 	};
 
-	const handleMarkAllAsRead = () => {
-		setNotifications((prev) =>
-			prev.map((notification) => ({
-				...notification,
-				read: true,
-			})),
-		);
+	const handleMarkAllAsRead = async () => {
+		try {
+			await markAllAsRead({});
+		} catch (error) {
+			console.error("Failed to mark all notifications as read", error);
+		}
 	};
+
+	useEffect(() => {
+		if (notificationsQuery) {
+			setNotifications(
+				notificationsQuery.notifications.map((notification) => ({
+					id: notification._id,
+					title: notification.title,
+					message: notification.message,
+					time: new Date(notification._creationTime).toLocaleString(),
+					read: Boolean(notification.opened_at),
+				})),
+			);
+		} else {
+			setNotifications(TempNotifications);
+		}
+	}, [notificationsQuery]);
 
 	useEffect(() => {
 		const handleClickOutside = (event: MouseEvent) => {
@@ -126,7 +146,7 @@ export function Header({ activeView, onViewChange }: HeaderProps) {
 					{showNotifications && (
 						<div className="absolute right-0 mt-2 z-50">
 							<NotificationsDropdown
-								notifications={unreadNotifications}
+								notifications={notifications}
 								onNotificationClick={handleNotificationClick}
 								onMarkAllAsRead={handleMarkAllAsRead}
 							/>
@@ -134,7 +154,6 @@ export function Header({ activeView, onViewChange }: HeaderProps) {
 					)}
 				</div>
 
-				{/* ! changing dark theme button to a drop down for user settings */}
 				<ViewSelectorButton />
 				<AccountButton />
 			</div>

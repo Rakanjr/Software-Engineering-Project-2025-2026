@@ -43,7 +43,7 @@ export const createReport = mutation({
 			photo_url: args.photo_url,
 		});
 
-		return await ctx.db.insert("reports", {
+		const reportId = await ctx.db.insert("reports", {
 			user_id: user._id,
 			location_id: locationId,
 			title: args.title,
@@ -53,6 +53,16 @@ export const createReport = mutation({
 			upvote_count: 0,
 			updated_at: Date.now(),
 		});
+
+		await ctx.db.insert("notifications", {
+			report_id: reportId,
+			user_id: user._id,
+			type: "STATUS_UPDATE",
+			title: "New report created",
+			message: args.title,
+		});
+
+		return reportId;
 	},
 });
 
