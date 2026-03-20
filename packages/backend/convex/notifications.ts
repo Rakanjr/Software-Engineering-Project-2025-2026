@@ -20,13 +20,17 @@ export const getMyNotifications = query({
 			.filter((q) => q.eq(q.field("user_id"), user._id))
 			.collect();
 
-		const unreadNotifications = allNotifications
-			.filter((notification) => !notification.opened_at)
-			.sort((a, b) => b._creationTime - a._creationTime);
+		const sortedNotifications = allNotifications.sort(
+			(a, b) => b._creationTime - a._creationTime,
+		);
+
+		const unreadCount = allNotifications.filter(
+			(notification) => !notification.opened_at,
+		).length;
 
 		return {
-			totalCount: unreadNotifications.length,
-			notifications: unreadNotifications.slice(0, 2),
+			totalCount: unreadCount,
+			notifications: sortedNotifications,
 		};
 	},
 });
