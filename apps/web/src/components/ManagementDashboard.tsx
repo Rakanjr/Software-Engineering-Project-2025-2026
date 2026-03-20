@@ -2,9 +2,12 @@ import { useState } from "react";
 import { List, Map as MapIcon, User, Filter, Triangle, Square, Star, Diamond } from "lucide-react";
 import { ListView } from "@/components/ListView";
 import { MapView } from "@/components/MapView";
+import { useMapState } from "@/hooks/map/useMapState";
 
 export function ManagementDashboard() {
     const [activeView, setActiveView] = useState<"map" | "list">("list");
+
+    const mapState = useMapState();
 
     return (
         <div className="min-h-screen bg-background p-4 md:p-8 flex flex-col font-sans text-foreground">
@@ -85,12 +88,17 @@ export function ManagementDashboard() {
                 <main className="flex-1 rounded-lg border-2 border-border bg-background shadow-retro flex flex-col overflow-hidden relative min-h-[500px]">
                     {activeView === "list" ? (
                         <div className="h-full overflow-y-auto">
-                            <ListView />
+                            <ListView 
+                                currentCoords={mapState.currentCoords}
+                                pinnedCoords={mapState.pinnedCoords}
+                            />
                         </div>
                     ) : (
                         <div className="h-full w-full relative">
-                            {/* Passing a prop just in case MapView needs to know it's in the dashboard */}
-                            <MapView /> 
+                            <MapView 
+                                mapState={mapState} 
+                                onOpenReportModal={() => console.log("Manager clicked map!")}
+                            /> 
                         </div>
                     )}
                 </main>
