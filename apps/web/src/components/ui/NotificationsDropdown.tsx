@@ -1,35 +1,41 @@
 export type Notification = {
 	id: string;
+	reportId: string;
 	title: string;
 	message: string;
 	time: string;
+	createdAt: number;
 	read: boolean;
 };
 
 interface NotificationsDropdownProps {
 	notifications: Notification[];
-	onNotificationClick: (id: string) => void;
+	onNotificationClick: (notification: Notification) => void;
 	onMarkAllAsRead: () => void;
 }
 
-const TempNotifications: Notification[] = [
+export const TempNotifications: Notification[] = [
 	{
 		id: "1",
+		reportId: "1",
 		title: "New Issue Reported",
 		message: "A new issue has been reported in your area.",
 		time: "2nd Mar, 10:30",
+		createdAt: Date.now(),
 		read: false,
 	},
 	{
 		id: "2",
+		reportId: "2",
 		title: "Issue Resolved",
 		message: "An issue you reported has been resolved.",
 		time: "1st Mar, 14:20",
+		createdAt: Date.now() - 1000,
 		read: false,
 	},
 ];
 
-function NotificationsDropdown({
+export function NotificationsDropdown({
 	notifications,
 	onNotificationClick,
 	onMarkAllAsRead,
@@ -48,7 +54,7 @@ function NotificationsDropdown({
 				notifications.map((notification) => (
 					<button
 						key={notification.id}
-						onClick={() => onNotificationClick(notification.id)}
+						onClick={() => onNotificationClick(notification)}
 						className={`w-full border-b border-border px-4 py-4 text-left hover:bg-muted/60 transition-colors ${
 							!notification.read ? "bg-muted/40" : "bg-background"
 						}`}
@@ -89,6 +95,3 @@ function NotificationsDropdown({
 		</div>
 	);
 }
-
-export { NotificationsDropdown };
-export { TempNotifications };

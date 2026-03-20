@@ -361,3 +361,46 @@ export const toggleUpvote = mutation({
 		});
 	},
 });
+
+export const getReportById = query({
+	args: {
+		reportId: v.id("reports"),
+	},
+	handler: async (ctx, { reportId }) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
+
+		const currentUser = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		if (!currentUser) throw new Error(ERRORS.USER_NOT_FOUND);
+
+		const report = await ctx.db.get(reportId);
+		if (!report) return null;
+
+		const location = await ctx.db.get(report.location_id);
+		if (!location) return null;
+
+		const reporter = await ctx.db.get(report.user_id);
+
+		const existingUpvote = await ctx.db
+			.query("user_upvotes")
+			.withIndex("by_user_and_report", (q) =>
+				q.eq("user_id", currentUser._id).eq("report_id", report._id),
+			)
+			.first();
+
+		return {
+			...report,
+			latitude: location.latitude,
+			longitude: location.longitude,
+			address: location.address,
+			photo_url: location.photo_url,
+			distanceMeters: 0,
+			reporterName: reporter?.givenName,
+			hasUpvoted: !!existingUpvote,
+		};
+	},
+});

@@ -1,36 +1,29 @@
-import {
-	Bell,
-	List,
-	Map as MapIcon,
-	Moon,
-	Sun,
-	User,
-	Settings,
-	MessageCircleQuestion as Question,
-	LogOut,
-} from "lucide-react";
-
+import { Bell, List, Map as MapIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useTheme } from "./theme-provider";
-import { RetroIconButton } from "./ui/RetroIconButton";
-import DropDown from "./ui/dropdown";
+import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "@urban-fix/backend/convex/_generated/api";
+
 import AccountButton from "./ui/AccountButton";
-import { BodyText, PageTitle } from "./ui/typography";
 import ViewSelectorButton from "./ui/ViewSelectorButton";
+import { BodyText, PageTitle } from "./ui/typography";
 import {
 	NotificationsDropdown,
 	TempNotifications,
 	type Notification,
 } from "./ui/NotificationsDropdown";
-import { useMutation, useQuery } from "convex/react";
-import { api } from "@urban-fix/backend/convex/_generated/api";
 
 interface HeaderProps {
 	activeView: "map" | "list";
 	onViewChange: (view: "map" | "list") => void;
+	onOpenNotificationReport: (reportId: Id<"reports">) => void;
 }
 
-export function Header({ activeView, onViewChange }: HeaderProps) {
+export function Header({
+	activeView,
+	onViewChange,
+	onOpenNotificationReport,
+}: HeaderProps) {
 	const notificationsQuery = useQuery(api.notifications.getMyNotifications);
 	const markAsRead = useMutation(api.notifications.markAsRead);
 	const markAllAsRead = useMutation(api.notifications.markAllAsRead);
@@ -43,9 +36,13 @@ export function Header({ activeView, onViewChange }: HeaderProps) {
 
 	const unreadCount = notificationsQuery?.totalCount ?? 0;
 
-	const handleNotificationClick = async (id: string) => {
+	const handleNotificationClick = async (notification: Notification) => {
 		try {
-			await markAsRead({ notificationId: id as any });
+			await markAsRead({
+				notificationId: notification.id as Id<"notifications">,
+			});
+			setShowNotifications(false);
+			onOpenNotificationReport(notification.reportId as Id<"reports">);
 		} catch (error) {
 			console.error("Failed to mark notification as read", error);
 		}
@@ -61,15 +58,19 @@ export function Header({ activeView, onViewChange }: HeaderProps) {
 
 	useEffect(() => {
 		if (notificationsQuery) {
-			setNotifications(
-				notificationsQuery.notifications.map((notification) => ({
+			const mappedNotifications = notificationsQuery.notifications
+				.map((notification) => ({
 					id: notification._id,
+					reportId: notification.report_id,
 					title: notification.title,
 					message: notification.message,
 					time: new Date(notification._creationTime).toLocaleString(),
+					createdAt: notification._creationTime,
 					read: Boolean(notification.opened_at),
-				})),
-			);
+				}))
+				.sort((a, b) => b.createdAt - a.createdAt);
+
+			setNotifications(mappedNotifications);
 		} else {
 			setNotifications(TempNotifications);
 		}
