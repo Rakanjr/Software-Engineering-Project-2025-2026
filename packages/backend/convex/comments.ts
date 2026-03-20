@@ -7,6 +7,7 @@ import { v } from "convex/values";
 export const createComments = mutation({
     args: {
         reportId: v.id("reports"),
+        parentId: v.id("comments"),
         text: v.string(),
         createdAt: v.number()
     },

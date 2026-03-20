@@ -127,7 +127,9 @@ function CommentsTest() {
                   setReplyToId(comment.id); 
                 }
                 if (item.label === "Delete") {
+                  
                   setComments((prev) => deleteNode(prev,comment.id))
+  
                 }
                 setOpenDropDownComment(null);
               }}
