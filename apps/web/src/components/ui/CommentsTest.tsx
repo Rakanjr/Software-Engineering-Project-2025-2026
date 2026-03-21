@@ -1,5 +1,9 @@
 import React, { useState } from "react";
 import DropDown from "./dropdown";
+import { useCommentsState } from "@/hooks/useCommentsState";
+import { useMutation } from "convex/react";
+import { api } from "@urban-fix/backend/convex/_generated/api";
+import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 
 type CommentType = {
   id: string;
@@ -8,36 +12,63 @@ type CommentType = {
   replies: CommentType[];
 };
 
-function CommentsTest() {
-  const [text, setText] = useState("");
+const splitRepliesById = (allComments: any[]) => {
+  const commentMap = {};
+  const rootNodes: CommentType[] = [];
+
+  for (const comment of allComments) {
+    commentMap[comment._id] = {
+      ...comment,
+      id: comment._id,
+      replies: [],
+    };
+  }
+
+  for (const comment of allComments) {
+    const node = commentMap[comment._id];
+
+    if (comment.parentId) {
+      const parent = commentMap[comment.parentId];
+      if (parent) {
+        parent.replies.push(node);
+      }
+    } else {
+      rootNodes.push(node);
+    }
+  }
+  return rootNodes;
+};
+
+function CommentsTest({ reportId }: { reportId: Id<"reports"> }) {
   const [replyToId, setReplyToId] = useState<string | null>(null);
 
+  const { text, setText, comments, addComments, calculateTime } =
+    useCommentsState({ reportId });
   // * Hard coded comments for testing without backend
-  const [comments, setComments] = useState<CommentType[]>([
-    {
-      id: "1",
-      text: "Testing the first comment!",
-      createdAt: Date.now(),
-      replies: [],
-    },
-    {
-      id: "2",
-      text: "A different comment.",
-      createdAt: Date.now(),
-      replies: [],
-    },
-  ]);
+  // const [comments, setComments] = useState<CommentType[]>([
+  //   {
+  //     id: "1",
+  //     text: "Testing the first comment!",
+  //     createdAt: Date.now(),
+  //     replies: [],
+  //   },
+  //   {
+  //     id: "2",
+  //     text: "A different comment.",
+  //     createdAt: Date.now(),
+  //     replies: [],
+  //   },
+  // ]);
 
   // * again code based off tutorial but altered fro tsx and my strutcure
   const deleteNode = (tree: CommentType[], nodeId: string): CommentType[] => {
-  return tree
-    .filter((node) => node.id !== nodeId)
-    .map((node) => ({
-      ...node,
-      replies: node.replies ? deleteNode(node.replies, nodeId) : [],
-    }));
-};
-
+    return tree
+      .filter((node) => node.id !== nodeId)
+      .map((node) => ({
+        ...node,
+        replies: node.replies ? deleteNode(node.replies, nodeId) : [],
+      }));
+  };
 
   const [openDropDownComment, setOpenDropDownComment] = useState<string | null>(
     null,
@@ -65,23 +96,18 @@ function CommentsTest() {
     });
   };
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+  const nestedComments = splitRepliesById(comments);
+  const handleKeyDown = async (
+    event: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
     if (event.key === "Enter") {
-      const newComment: CommentType = {
-        id: Date.now().toString(),
-        text: text,
-        createdAt: Date.now(),
-        replies: [],
-      };
+      await addComments(
+        text,
+        replyToId ? (replyToId as Id<"comments">) : undefined,
+      );
 
-      if (replyToId) {
-        setComments((prev) => insertNode(prev, replyToId, newComment));
-      } else {
-        setComments((prev) => [newComment, ...prev]);
-      }
-
-      setText("");
       setReplyToId(null);
+      setText("");
     }
   };
 
@@ -116,21 +142,18 @@ function CommentsTest() {
             </button>
           </div>
 
-        
           {openDropDownComment === comment.id && (
             <DropDown
               className="left-0 right-auto w-full bg-background text-muted-foreground rounded-lg border-2 border-border shadow-retro p-1"
               itemClassName="px-4 py-3 text-muted-foreground"
-              data={[{ label: "Reply" }, {label: "Delete"}]}
+              data={[{ label: "Reply" }, { label: "Delete" }]}
               onSelect={(item) => {
                 if (item.label === "Reply") {
-                  setReplyToId(comment.id); 
+                  setReplyToId(comment.id as Id<"comments">);
                 }
-                if (item.label === "Delete") {
-                  
-                  setComments((prev) => deleteNode(prev,comment.id))
-  
-                }
+                // if (item.label === "Delete") {
+                //   setComments((prev) => deleteNode(prev, comment.id));
+                // }
                 setOpenDropDownComment(null);
               }}
             />
@@ -150,7 +173,7 @@ function CommentsTest() {
 
   return (
     <div className="flex flex-col gap-3 max-w-2xl mx-auto p-4">
-      {comments.map((comment) => (
+      {nestedComments.map((comment) => (
         <RenderComment key={comment.id} comment={comment} />
       ))}
 

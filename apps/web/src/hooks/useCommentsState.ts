@@ -12,7 +12,7 @@ type Comment = {
 };
 
 
-export function useCommentsState({reportId, parentId}: {reportId: Id<"reports">, parentId: Id<"comments">}) {
+export function useCommentsState({reportId}: {reportId: Id<"reports">}) {
     const [text, setText] = useState<string>("");
     const {data: comments = [], status} = useQueryWithStatus(api.comments.getByReportId,{reportId});
 
@@ -21,7 +21,7 @@ export function useCommentsState({reportId, parentId}: {reportId: Id<"reports">,
 
     // * async means the function takes time to finish
     // * await means the code will pause until the function is finished computing
-    const addComments = useCallback(async (newText: string) => {
+    const addComments = useCallback(async (newText: string, parentId?: Id<"comments">) => {
         await createComments({
             reportId,
             parentId,
@@ -30,7 +30,7 @@ export function useCommentsState({reportId, parentId}: {reportId: Id<"reports">,
         });
 
         setText("");
-    }, [createComments, reportId, parentId])
+    }, [createComments, reportId])
     
     // ! https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/now#:~:text=The%20Date.,January%201%2C%201970%2C%20UTC.
     // ! Date.now() returns number of miliseconds since epoch. This means to get seconds we must do current time minus comment time then divided by 1000

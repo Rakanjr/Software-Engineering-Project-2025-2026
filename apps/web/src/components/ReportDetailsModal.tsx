@@ -140,7 +140,7 @@ export function ReportDetailsModal({
 					</div> */}
 
 					<div className="space-y-2">
-						<CommentsTest/>
+						<CommentsTest reportId={activeReport._id as Id<"reports">}/>
 					</div>
 				</div>
 			</div>

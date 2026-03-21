@@ -7,13 +7,14 @@ import { v } from "convex/values";
 export const createComments = mutation({
     args: {
         reportId: v.id("reports"),
-        parentId: v.id("comments"),
+        parentId: v.optional(v.id("comments")),
         text: v.string(),
         createdAt: v.number()
     },
     handler: async (ctx, args) => {
         await ctx.db.insert("comments", {
             reportId: args.reportId,
+            parentId: args.parentId,
             text: args.text,
             createdAt: args.createdAt
         });
