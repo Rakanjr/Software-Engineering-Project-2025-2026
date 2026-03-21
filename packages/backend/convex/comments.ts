@@ -7,12 +7,14 @@ import { v } from "convex/values";
 export const createComments = mutation({
     args: {
         reportId: v.id("reports"),
+        parentId: v.optional(v.id("comments")),
         text: v.string(),
         createdAt: v.number()
     },
     handler: async (ctx, args) => {
         await ctx.db.insert("comments", {
             reportId: args.reportId,
+            parentId: args.parentId,
             text: args.text,
             createdAt: args.createdAt
         });
@@ -28,5 +30,27 @@ export const getByReportId = query({
             .withIndex("by_reportId", (q) => q.eq("reportId", args.reportId))
             .order("desc")
             .collect();
+    }
+})
+
+export const deleteComment = mutation({
+    args: {
+        commentId: v.id("comments")
+    },
+    handler: async (ctx, args) => {
+        const deleteRecursively = async (commentId: any) => {
+        const children = await ctx.db
+            .query("comments")
+            .filter((q) => q.eq(q.field("parentId"), commentId))
+            .collect();
+
+        for (const child of children) {
+            await deleteRecursively(child._id);
+        }
+
+        await ctx.db.delete(commentId);
+        };
+
+        await deleteRecursively(args.commentId);
     }
 })

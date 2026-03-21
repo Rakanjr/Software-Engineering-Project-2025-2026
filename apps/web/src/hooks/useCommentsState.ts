@@ -12,21 +12,26 @@ type Comment = {
 };
 
 
-
-
-
 export function useCommentsState({reportId}: {reportId: Id<"reports">}) {
     const [text, setText] = useState<string>("");
     const {data: comments = [], status} = useQueryWithStatus(api.comments.getByReportId,{reportId});
 
     const createComments = useMutation(api.comments.createComments);
     
+    const deleteComment = useMutation(api.comments.deleteComment);
+
+    const removeComment = useCallback(async (commentId: Id<"comments">) => {
+        console.log("mutatiuon")
+        await deleteComment({ commentId });
+        console.log("mutation done");
+    }, [deleteComment]);
 
     // * async means the function takes time to finish
     // * await means the code will pause until the function is finished computing
-    const addComments = useCallback(async (newText: string) => {
+    const addComments = useCallback(async (newText: string, parentId?: Id<"comments">) => {
         await createComments({
             reportId,
+            parentId,
             text: newText.trim(),
             createdAt: Date.now(),
         });
@@ -63,6 +68,7 @@ export function useCommentsState({reportId}: {reportId: Id<"reports">}) {
         text,
         setText,
         comments,
+        removeComment,
         createComments,
         addComments,
         calculateTime
