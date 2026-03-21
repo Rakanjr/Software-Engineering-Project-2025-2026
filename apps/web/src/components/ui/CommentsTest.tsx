@@ -126,7 +126,7 @@ function CommentsTest({ reportId }: { reportId: Id<"reports"> }) {
             <div className="flex-1">
               <div>{comment.text}</div>
 
-              <div className="text-black text-xs mt-1">{comment.createdAt}</div>
+              <div className="text-black text-xs mt-1">{calculateTime(comment.createdAt)}</div>
             </div>
 
             <button
