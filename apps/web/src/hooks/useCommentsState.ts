@@ -18,6 +18,13 @@ export function useCommentsState({reportId}: {reportId: Id<"reports">}) {
 
     const createComments = useMutation(api.comments.createComments);
     
+    const deleteComment = useMutation(api.comments.deleteComment);
+
+    const removeComment = useCallback(async (commentId: Id<"comments">) => {
+        console.log("mutatiuon")
+        await deleteComment({ commentId });
+        console.log("mutation done");
+    }, [deleteComment]);
 
     // * async means the function takes time to finish
     // * await means the code will pause until the function is finished computing
@@ -61,6 +68,7 @@ export function useCommentsState({reportId}: {reportId: Id<"reports">}) {
         text,
         setText,
         comments,
+        removeComment,
         createComments,
         addComments,
         calculateTime

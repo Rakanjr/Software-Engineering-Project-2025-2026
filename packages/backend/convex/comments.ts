@@ -32,3 +32,25 @@ export const getByReportId = query({
             .collect();
     }
 })
+
+export const deleteComment = mutation({
+    args: {
+        commentId: v.id("comments")
+    },
+    handler: async (ctx, args) => {
+        const deleteRecursively = async (commentId: any) => {
+        const children = await ctx.db
+            .query("comments")
+            .filter((q) => q.eq(q.field("parentId"), commentId))
+            .collect();
+
+        for (const child of children) {
+            await deleteRecursively(child._id);
+        }
+
+        await ctx.db.delete(commentId);
+        };
+
+        await deleteRecursively(args.commentId);
+    }
+})

@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import DropDown from "./dropdown";
 import { useCommentsState } from "@/hooks/useCommentsState";
-import { useMutation } from "convex/react";
-import { api } from "@urban-fix/backend/convex/_generated/api";
 import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 
 type CommentType = {
@@ -41,8 +39,9 @@ const splitRepliesById = (allComments: any[]) => {
 
 function CommentsTest({ reportId }: { reportId: Id<"reports"> }) {
   const [replyToId, setReplyToId] = useState<string | null>(null);
+  
 
-  const { text, setText, comments, addComments, calculateTime } =
+  const { text, setText, comments,removeComment, addComments, calculateTime } =
     useCommentsState({ reportId });
   // * Hard coded comments for testing without backend
   // const [comments, setComments] = useState<CommentType[]>([
@@ -126,7 +125,9 @@ function CommentsTest({ reportId }: { reportId: Id<"reports"> }) {
             <div className="flex-1">
               <div>{comment.text}</div>
 
-              <div className="text-black text-xs mt-1">{calculateTime(comment.createdAt)}</div>
+              <div className="text-black text-xs mt-1">
+                {calculateTime(comment.createdAt)}
+              </div>
             </div>
 
             <button
@@ -147,13 +148,15 @@ function CommentsTest({ reportId }: { reportId: Id<"reports"> }) {
               className="left-0 right-auto w-full bg-background text-muted-foreground rounded-lg border-2 border-border shadow-retro p-1"
               itemClassName="px-4 py-3 text-muted-foreground"
               data={[{ label: "Reply" }, { label: "Delete" }]}
-              onSelect={(item) => {
+              onSelect={async (item) => {
                 if (item.label === "Reply") {
                   setReplyToId(comment.id as Id<"comments">);
                 }
-                // if (item.label === "Delete") {
-                //   setComments((prev) => deleteNode(prev, comment.id));
-                // }
+                if (item.label === "Delete") {
+                  console.log("starting delete CommentsTest")
+                  await removeComment(comment.id as Id<"comments">);
+                  console.log("finished commentsTest")
+                }
                 setOpenDropDownComment(null);
               }}
             />
