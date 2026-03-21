@@ -6,12 +6,14 @@ interface ReportModalFooterProps {
 	step: 1 | 2;
 	onNext: () => void;
 	onBack: () => void;
+	isSubmitting: boolean;
 }
 
 export function ReportModalFooter({
 	step,
 	onNext,
 	onBack,
+	isSubmitting,
 }: ReportModalFooterProps) {
 	return (
 		<div className="p-4 border-t-2 border-border shrink-0 rounded-b-lg flex justify-between gap-4">
@@ -22,12 +24,23 @@ export function ReportModalFooter({
 				</PrimaryButton>
 			) : (
 				<>
-					<SecondaryButton type="button" onClick={onBack} className="flex-1">
+					<SecondaryButton
+						type="button"
+						onClick={onBack}
+						className="flex-1"
+						disabled={isSubmitting}
+					>
 						<ArrowLeft className="w-5 h-5" />
 						Back
 					</SecondaryButton>
-					<PrimaryButton type="submit" form="report-form" className="flex-1">
-						Submit Report
+
+					<PrimaryButton
+						type="submit"
+						form="report-form"
+						className="flex-1"
+						disabled={isSubmitting}
+					>
+						{isSubmitting ? "Submitting..." : "Submit Report"}
 					</PrimaryButton>
 				</>
 			)}

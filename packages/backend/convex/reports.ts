@@ -11,7 +11,6 @@ import {
 	STATUS_TYPES,
 } from "@urban-fix/config";
 import { ConvexError, v } from "convex/values";
-import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { haversineMeters, toRadians } from "./helpers";
 
@@ -20,7 +19,7 @@ export const createReport = mutation({
 		latitude: v.number(),
 		longitude: v.number(),
 		address: v.optional(v.string()),
-		photo_url: v.optional(v.string()),
+		photo_storage_id: v.optional(v.id("_storage")),
 		title: v.string(),
 		description: v.optional(v.string()),
 		category: v.union(...CATEGORY_TYPES.map((c) => v.literal(c))),
@@ -33,14 +32,19 @@ export const createReport = mutation({
 			.query("users")
 			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
 			.unique();
-
 		if (!user) throw new Error(ERRORS.USER_NOT_FOUND);
+
+		let photo_url: string | undefined;
+		if (args.photo_storage_id) {
+			photo_url =
+				(await ctx.storage.getUrl(args.photo_storage_id)) ?? undefined;
+		}
 
 		const locationId = await ctx.db.insert("locations", {
 			latitude: args.latitude,
 			longitude: args.longitude,
 			address: args.address,
-			photo_url: args.photo_url,
+			photo_url: photo_url,
 		});
 
 		return await ctx.db.insert("reports", {
@@ -177,13 +181,11 @@ export const getPaginatedReportsForListView = query({
 		const identity = await ctx.auth.getUserIdentity();
 		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
 
-		let currentUser: Doc<"users"> | null;
-		if (identity) {
-			currentUser = await ctx.db
-				.query("users")
-				.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
-				.unique();
-		}
+		const currentUser = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+		if (!currentUser) throw new Error(ERRORS.USER_NOT_FOUND);
 
 		const UOB_LAT = 52.453;
 		const UOB_LNG = -1.928;
@@ -231,7 +233,6 @@ export const getPaginatedReportsForListView = query({
 
 		const reportsWithLocations: Omit<ReportDetailsType, "hasUpvoted">[] = [];
 
-		// loop through valid locations in chunks
 		for (let i = 0; i < validLocations.length; i += BATCH_SIZE) {
 			if (reportsWithLocations.length >= targetLimit) break;
 
@@ -280,17 +281,14 @@ export const getPaginatedReportsForListView = query({
 
 		const pageWithUpvotes: ReportDetailsType[] = await Promise.all(
 			page.map(async (report) => {
-				let hasUpvoted = false;
+				const existingUpvote = await ctx.db
+					.query("user_upvotes")
+					.withIndex("by_user_and_report", (q) =>
+						q.eq("user_id", currentUser._id).eq("report_id", report._id),
+					)
+					.first();
 
-				if (currentUser) {
-					const existingUpvote = await ctx.db
-						.query("user_upvotes")
-						.filter((q) => q.eq(q.field("user_id"), currentUser._id))
-						.filter((q) => q.eq(q.field("report_id"), report._id))
-						.first();
-
-					hasUpvoted = !!existingUpvote;
-				}
+				const hasUpvoted = existingUpvote !== null;
 
 				return {
 					...report,
