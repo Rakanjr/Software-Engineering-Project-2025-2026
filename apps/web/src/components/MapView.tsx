@@ -99,6 +99,7 @@ export function MapView({ onOpenReportModal, mapState, isManagerView }: MapViewP
 
 	const handleMapClick = useCallback(
 		(e: MapLayerMouseEvent) => {
+			if (isManagerView) return;
 			setActiveReportId(null);
 			setPinnedCoords({
 				lat: e.lngLat.lat,
