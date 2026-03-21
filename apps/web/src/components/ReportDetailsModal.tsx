@@ -45,7 +45,7 @@ export function ReportDetailsModal({
 				className="w-full max-w-3xl rounded-xl border-2 border-border bg-background shadow-retro-big flex flex-col max-h-full overflow-hidden"
 				onClick={(e) => e.stopPropagation()}
 			>
-				<div className="flex items-center justify-between border-b-2 border-border px-6 py-5">
+				<div className="flex items-center justify-between border-b-2 border-border px-6 py-5 shrink-0">
 					<h2 className="text-2xl font-black text-foreground">
 						{activeReport.title}
 					</h2>
@@ -56,6 +56,14 @@ export function ReportDetailsModal({
 				</div>
 
 				<div className="p-6 space-y-5 overflow-y-auto">
+					{activeReport.photo_url && (
+						<div className="flex justify-center w-full overflow-hidden rounded-lg border-2 border-border shadow-retro bg-muted/30 p-2">
+							<img
+								src={activeReport.photo_url}
+								className="max-h-72 h-auto object-contain rounded-sm"
+							/>
+						</div>
+					)}
 					<div className="flex flex-wrap items-center gap-3 justify-between">
 						<div className="flex flex-wrap gap-3">
 							<span className="inline-flex items-center rounded-full border-2 border-border bg-accent px-4 py-1.5 text-sm font-black text-accent-foreground shadow-retro">
@@ -91,7 +99,7 @@ export function ReportDetailsModal({
 							Description
 						</h3>
 						<div className="rounded-lg border-2 border-border bg-background px-4 py-3 shadow-retro">
-							<p className="text-sm leading-6 text-muted-foreground">
+							<p className="text-sm leading-6 text-muted-foreground whitespace-pre-wrap">
 								{activeReport.description || "No description provided."}
 							</p>
 						</div>
