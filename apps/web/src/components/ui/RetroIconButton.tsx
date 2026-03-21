@@ -14,7 +14,8 @@ export function RetroIconButton({
 		<button
 			disabled={disabled}
 			className={cn(
-				"relative flex items-center justify-center w-10 h-10 rounded-md",
+				"relative inline-flex flex-row items-center justify-center rounded-md",
+				"h-10 min-w-10 px-2",
 				"border-2 border-border bg-background shadow-retro transition-all",
 				"after:absolute after:-inset-2 after:content-['']",
 
@@ -26,7 +27,7 @@ export function RetroIconButton({
 			)}
 			{...props}
 		>
-			<span className="relative z-20">{children}</span>
+			<span className="relative z-20 flex items-center gap-2">{children}</span>
 		</button>
 	);
 }
