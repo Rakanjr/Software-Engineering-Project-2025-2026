@@ -351,3 +351,27 @@ export const toggleUpvote = mutation({
 		});
 	},
 });
+
+export const getManagerStats = query({
+    args: {},
+    handler: async (ctx) => {
+        const allReports = await ctx.db.query("reports").collect();
+
+        const total = allReports.length;
+        
+        const reported = allReports.filter((r) => r.status === "Reported" || !r.status).length;
+        const inProgress = allReports.filter((r) => r.status === "In Progress").length;
+        const resolved = allReports.filter((r) => r.status === "Resolved").length;
+        
+		//change to accessibility when it is implemented
+        const accessibility = allReports.filter((r) => r.category === "Infrastructure").length;
+
+        return {
+            total,
+            reported,
+            inProgress,
+            resolved,
+            accessibility
+        };
+    },
+});

@@ -3,6 +3,8 @@ import { List, Map as MapIcon, User, Filter, Triangle, Square, Star, Diamond } f
 import { ListView } from "@/components/ListView";
 import { MapView } from "@/components/MapView";
 import { useMapState } from "@/hooks/map/useMapState";
+import { useQuery } from "convex/react";
+import { api } from "@urban-fix/backend/convex/_generated/api";
 
 export function ManagementDashboard() {
     const [activeView, setActiveView] = useState<"map" | "list">("list");
