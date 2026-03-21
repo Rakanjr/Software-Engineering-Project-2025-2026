@@ -43,57 +43,10 @@ function CommentsTest({ reportId }: { reportId: Id<"reports"> }) {
 
   const { text, setText, comments,removeComment, addComments, calculateTime } =
     useCommentsState({ reportId });
-  // * Hard coded comments for testing without backend
-  // const [comments, setComments] = useState<CommentType[]>([
-  //   {
-  //     id: "1",
-  //     text: "Testing the first comment!",
-  //     createdAt: Date.now(),
-  //     replies: [],
-  //   },
-  //   {
-  //     id: "2",
-  //     text: "A different comment.",
-  //     createdAt: Date.now(),
-  //     replies: [],
-  //   },
-  // ]);
-
-  // * again code based off tutorial but altered fro tsx and my strutcure
-  const deleteNode = (tree: CommentType[], nodeId: string): CommentType[] => {
-    return tree
-      .filter((node) => node.id !== nodeId)
-      .map((node) => ({
-        ...node,
-        replies: node.replies ? deleteNode(node.replies, nodeId) : [],
-      }));
-  };
-
+  
   const [openDropDownComment, setOpenDropDownComment] = useState<string | null>(
     null,
   );
-
-  // * code below made using tutorial - https://github.com/piyush-eon/frontend-interview-questions/blob/master/frontend-system-design-questions/nested-comments/src/hooks/use-comment-tree.jsx
-  const insertNode = (
-    list: CommentType[],
-    parentId: string,
-    newNode: CommentType,
-  ): CommentType[] => {
-    return list.map((item) => {
-      if (item.id === parentId) {
-        return { ...item, replies: [newNode, ...item.replies] };
-      }
-
-      if (item.replies.length > 0) {
-        return {
-          ...item,
-          replies: insertNode(item.replies, parentId, newNode),
-        };
-      }
-
-      return item;
-    });
-  };
 
   const nestedComments = splitRepliesById(comments);
   const handleKeyDown = async (
@@ -119,13 +72,13 @@ function CommentsTest({ reportId }: { reportId: Id<"reports"> }) {
   }) => (
     // * below we check if we are at the top comment, if not we render a line to show replies
     <div className={level > 0 ? "ml-6 mt-3 border-l-2 border-border pl-4" : ""}>
-      <div className="relative rounded-lg border-2 border-border bg-background px-4 py-3 shadow-retro text-muted-foreground">
+      <div className="relative rounded-lg border-2 border-border bg-background px-4 py-3 shadow-retro">
         <div className="relative">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1">
-              <div>{comment.text}</div>
+              <div className="text-foreground">{comment.text}</div>
 
-              <div className="text-black text-xs mt-1">
+              <div className="text-muted-foreground text-xs mt-1">
                 {calculateTime(comment.createdAt)}
               </div>
             </div>
