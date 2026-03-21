@@ -5,7 +5,6 @@ import { ArrowUp, Calendar, MapPin, User } from "lucide-react";
 import { useEffect } from "react";
 import { useErrorCatchingMutation } from "@/hooks/useErrorCatchingMutation";
 import { ModalCloseButton } from "./ModalCloseButton";
-import Comments from "./ui/Comments";
 import CommentsTest from "./ui/CommentsTest";
 
 interface ReportDetailsModalProps {
