@@ -46,43 +46,45 @@ export function NotificationsDropdown({
 				<h2 className="text-lg font-semibold text-foreground">Notifications</h2>
 			</div>
 
-			{notifications.length === 0 ? (
-				<div className="px-4 py-6 text-sm text-muted-foreground text-center">
-					No notifications
-				</div>
-			) : (
-				notifications.map((notification) => (
-					<button
-						key={notification.id}
-						onClick={() => onNotificationClick(notification)}
-						className={`w-full border-b border-border px-4 py-4 text-left hover:bg-muted/60 transition-colors ${
-							!notification.read ? "bg-muted/40" : "bg-background"
-						}`}
-					>
-						<div className="flex items-start gap-3">
-							<div className="mt-1 shrink-0">
-								{!notification.read ? (
-									<div className="w-3 h-3 bg-destructive rounded-full" />
-								) : (
-									<div className="w-3 h-3 bg-muted rounded-full" />
-								)}
-							</div>
+			<div className="max-h-[252px] overflow-y-auto">
+				{notifications.length === 0 ? (
+					<div className="px-4 py-6 text-sm text-muted-foreground text-center">
+						No notifications
+					</div>
+				) : (
+					notifications.map((notification) => (
+						<button
+							key={notification.id}
+							onClick={() => onNotificationClick(notification)}
+							className={`w-full border-b border-border px-4 py-4 text-left hover:bg-muted/60 transition-colors ${
+								!notification.read ? "bg-muted/40" : "bg-background"
+							}`}
+						>
+							<div className="flex items-start gap-3">
+								<div className="mt-1 shrink-0">
+									{!notification.read ? (
+										<div className="w-3 h-3 bg-destructive rounded-full" />
+									) : (
+										<div className="w-3 h-3 bg-muted rounded-full" />
+									)}
+								</div>
 
-							<div className="min-w-0 flex-1">
-								<p className="font-medium text-foreground">
-									{notification.title}
-								</p>
-								<p className="text-sm text-muted-foreground break-words">
-									{notification.message}
-								</p>
-								<p className="text-xs text-muted-foreground mt-1">
-									{notification.time}
-								</p>
+								<div className="min-w-0 flex-1">
+									<p className="font-medium text-foreground">
+										{notification.title}
+									</p>
+									<p className="text-sm text-muted-foreground break-words">
+										{notification.message}
+									</p>
+									<p className="text-xs text-muted-foreground mt-1">
+										{notification.time}
+									</p>
+								</div>
 							</div>
-						</div>
-					</button>
-				))
-			)}
+						</button>
+					))
+				)}
+			</div>
 
 			{notifications.length > 0 && (
 				<button
