@@ -108,19 +108,21 @@ export function ManagementDashboard() {
                     </div>
                 </aside>
 
-                <main className="flex-1 rounded-lg border-2 border-border bg-background shadow-retro flex flex-col overflow-hidden relative min-h-[500px]">
+<main className="flex-1 rounded-lg border-2 border-border bg-background shadow-retro flex flex-col overflow-hidden relative min-h-[500px]">
                     {activeView === "list" ? (
                         <div className="h-full overflow-y-auto">
                             <ListView 
                                 currentCoords={mapState.currentCoords}
                                 pinnedCoords={mapState.pinnedCoords}
+                                isManagerView={true} 
                             />
                         </div>
                     ) : (
                         <div className="h-full w-full relative">
                             <MapView 
                                 mapState={mapState} 
-                                onOpenReportModal={() => console.log("Manager clicked map!")}
+                                onOpenReportModal={() => {}} 
+                                isManagerView={true} 
                             /> 
                         </div>
                     )}

@@ -26,9 +26,11 @@ const CategoryIconMap: Record<category_type, React.ElementType> = {
 export function ListView({
 	currentCoords,
 	pinnedCoords,
+	isManagerView,
 }: {
 	currentCoords: { lat: number; lng: number } | null;
 	pinnedCoords: { lat: number; lng: number } | null;
+	isManagerView: boolean;
 }) {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -81,14 +83,19 @@ export function ListView({
 			)}
 
 			<div className="flex flex-col gap-4">
-				{reports?.map((report) => (
-					<ReportCard
-						key={report._id}
-						report={report}
-						onClick={() => setActiveReportId(report._id as Id<"reports">)}
-					/>
-				))}
-			</div>
+                {reports?.map((report) => (
+                    <ReportCard
+                        key={report._id}
+                        report={report}
+                        isManagerView={isManagerView}
+                        onClick={() => {
+                            if (!isManagerView) {
+                                setActiveReportId(report._id as Id<"reports">);
+                            }
+                        }}
+                    />
+                ))}
+            </div>
 
 			<ReportDetailsModal
 				activeReport={activeReport}
@@ -98,11 +105,13 @@ export function ListView({
 	);
 }
 function ReportCard({
-	report,
-	onClick,
+    report,
+    onClick,
+    isManagerView,
 }: {
-	report: ReportDetailsType;
-	onClick: () => void;
+    report: ReportDetailsType;
+    onClick: () => void;
+    isManagerView?: boolean;
 }) {
 	const date = new Date(report._creationTime).toLocaleDateString("en-GB", {
 		day: "numeric",
@@ -113,70 +122,33 @@ function ReportCard({
 
 	const CategoryIcon = CategoryIconMap[report.category as category_type];
 
-	return (
-		<div
-			onClick={onClick}
-			className="flex flex-col sm:flex-row gap-4 p-4 border-2 border-border bg-background rounded-md shadow-sm transition-all hover:-translate-y-1 hover:shadow-retro-big hover:bg-muted cursor-pointer"
-		>
-			<div className="w-full sm:w-32 h-32 bg-muted border-2 border-border rounded flex items-center justify-center shrink-0 overflow-hidden">
-				{report.photo_url ? (
-					<img
-						src={report.photo_url}
-						alt={report.title}
-						className="w-full h-full object-cover"
-					/>
-				) : (
-					<CategoryIcon className="w-8 h-8 text-muted-foreground opacity-50" />
-				)}
-			</div>
-
-			<div className="flex-1 flex flex-col justify-between">
-				<div>
-					<h3 className="text-xl font-bold text-foreground mb-1 leading-tight">
-						{report.title}
-					</h3>
-					<p className="text-muted-foreground text-sm line-clamp-2 mb-3">
-						{report.description}
-					</p>
-				</div>
-
-				<div className="flex flex-wrap items-center gap-3 text-xs font-medium text-muted-foreground">
-					<span className="flex items-center gap-1 text-muted-foreground">
-						<CategoryIcon className="w-3.5 h-3.5" />
-						{report.category}
-					</span>
-					<span className="flex items-center gap-1">
-						<MapPin className="w-3.5 h-3.5" />
-						{report.address}
-					</span>
-					<span className="flex items-center gap-1">
-						<Calendar className="w-3.5 h-3.5" />
-						{date}
-					</span>
-				</div>
-
-				<div className="mt-3">
-					<span className="px-3 py-1 border-2 border-border rounded-full text-xs font-bold uppercase bg-secondary text-secondary-foreground">
-						{report.status || "Reported"}
-					</span>
-				</div>
-			</div>
-
-			<button
-				type="button"
-				onClick={(e) => {
-					e.stopPropagation();
-					toggleUpvote({ reportId: report._id as Id<"reports"> });
-				}}
-				className={`flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 transition-all hover:-translate-y-1 hover:shadow-retro-big cursor-pointer group ${
-					report.hasUpvoted
-						? "bg-primary text-primary-foreground shadow-retro hover:bg-primary/90"
-						: "bg-background text-foreground hover:bg-accent"
-				}`}
-			>
-				<ArrowUp className="w-5 h-5 transition-transform group-hover:-translate-y-2" />
-				<span className="font-bold text-lg">{report.upvote_count || 0}</span>
-			</button>
-		</div>
-	);
+return (
+        <div
+            onClick={onClick}
+            className={`flex flex-col sm:flex-row gap-4 p-4 border-2 border-border bg-background rounded-md shadow-sm transition-all ${
+                !isManagerView ? "hover:-translate-y-1 hover:shadow-retro-big hover:bg-muted cursor-pointer" : ""}`}>
+            <button
+                type="button"
+                disabled={isManagerView}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    if (!isManagerView) {
+                        toggleUpvote({ reportId: report._id as Id<"reports"> });
+                    }
+                }}
+                className={`flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 transition-all group ${
+                    isManagerView 
+                        ? "opacity-60 cursor-default bg-background" 
+                        : "hover:-translate-y-1 hover:shadow-retro-big cursor-pointer"
+                } ${
+                    report.hasUpvoted && !isManagerView
+                        ? "bg-primary text-primary-foreground shadow-retro hover:bg-primary/90"
+                        : "bg-background text-foreground hover:bg-accent"
+                }`}
+            >
+                <ArrowUp className={`w-5 h-5 ${!isManagerView && "transition-transform group-hover:-translate-y-2"}`} />
+                <span className="font-bold text-lg">{report.upvote_count || 0}</span>
+            </button>
+        </div>
+    );
 }

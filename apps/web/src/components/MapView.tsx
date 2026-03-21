@@ -25,9 +25,10 @@ interface MapViewProps {
 		isLoading?: boolean,
 	) => void;
 	mapState: ReturnType<typeof useMapState>;
+	isManagerView?: boolean;
 }
 
-export function MapView({ onOpenReportModal, mapState }: MapViewProps) {
+export function MapView({ onOpenReportModal, mapState, isManagerView }: MapViewProps) {
 	const { resolvedTheme } = useTheme();
 	const geoControlRef = useRef<maplibregl.GeolocateControl>(null);
 
@@ -207,11 +208,13 @@ export function MapView({ onOpenReportModal, mapState }: MapViewProps) {
 				)}
 
 				<ReportMarkers
-					reports={displayedReports}
-					onReportClick={(report) =>
-						setActiveReportId(report._id as Id<"reports">)
-					}
-				/>
+                    reports={displayedReports}
+                    onReportClick={(report) => {
+                        if (!isManagerView) {
+                            setActiveReportId(report._id as Id<"reports">);
+                        }
+                    }}
+                />
 			</MapGL>
 		</div>
 	);
