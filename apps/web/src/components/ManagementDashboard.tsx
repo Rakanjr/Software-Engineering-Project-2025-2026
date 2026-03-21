@@ -10,6 +10,7 @@ export function ManagementDashboard() {
     const [activeView, setActiveView] = useState<"map" | "list">("list");
 
     const mapState = useMapState();
+    const stats = useQuery(api.reports.getManagerStats);
 
     return (
         <div className="min-h-screen bg-background p-4 md:p-8 flex flex-col font-sans text-foreground">
@@ -56,11 +57,31 @@ export function ManagementDashboard() {
             </header>
 
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-                <StatCard title="Total Issues" count={7} bgClass="bg-background" />
-                <StatCard title="Reported" count={3} bgClass="bg-yellow-100 border-yellow-300" />
-                <StatCard title="In Progress" count={2} bgClass="bg-blue-100 border-blue-300" />
-                <StatCard title="Resolved" count={1} bgClass="bg-green-100 border-green-300" />
-                <StatCard title="Accessibility" count={4} bgClass="bg-purple-100 border-purple-300" />
+                <StatCard 
+                    title="Total Issues" 
+                    count={stats?.total || 0} 
+                    bgClass="bg-background" 
+                />
+                <StatCard 
+                    title="Reported" 
+                    count={stats?.reported || 0} 
+                    bgClass="bg-yellow-100 border-yellow-300" 
+                />
+                <StatCard 
+                    title="In Progress" 
+                    count={stats?.inProgress || 0} 
+                    bgClass="bg-blue-100 border-blue-300" 
+                />
+                <StatCard 
+                    title="Resolved" 
+                    count={stats?.resolved || 0} 
+                    bgClass="bg-green-100 border-green-300" 
+                />
+                <StatCard 
+                    title="Infrastructure" 
+                    count={stats?.accessibility || 0} 
+                    bgClass="bg-purple-100 border-purple-300" 
+                />
             </div>
 
             <div className="flex flex-col md:flex-row gap-6 flex-1 min-h-0">
