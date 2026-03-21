@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.5",
+    "@types/node": "^25.5.0",
     "@urban-fix/config": "workspace:*",
     "turbo": "^2.6.3",
     "typescript": "catalog:"
