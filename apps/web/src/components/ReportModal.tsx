@@ -1,15 +1,16 @@
 import { api } from "@urban-fix/backend/convex/_generated/api";
+import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 import {
 	CATEGORY_ICONS,
 	CATEGORY_TYPES,
 	type category_type,
 } from "@urban-fix/config";
+import { useMutation } from "convex/react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useErrorCatchingMutation } from "@/hooks/useErrorCatchingMutation";
 import { CategorySelector } from "./createReport/CategorySelector";
 import { LocationField } from "./createReport/LocationField";
-import { PhotoPlaceholder } from "./createReport/PhotoPlaceholder";
+import { PhotoUpload } from "./createReport/PhotoUpload";
 import { ReportModalFooter } from "./createReport/ReportModalFooter";
 import { ReportModalHeader } from "./createReport/ReportModalHeader";
 
@@ -17,6 +18,7 @@ interface ReportFormData {
 	category: category_type | "";
 	title: string;
 	description: string;
+	photo: File | null;
 }
 
 interface ReportModalProps {
@@ -29,7 +31,8 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 	const [step, setStep] = useState<1 | 2>(1);
 	const [isClosing, setIsClosing] = useState(false);
 
-	const createReport = useErrorCatchingMutation(api.reports.createReport);
+	const generateUploadUrl = useMutation(api.uploadFiles.generateUploadUrl);
+	const createReport = useMutation(api.reports.createReport);
 
 	const {
 		register,
@@ -38,12 +41,13 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 		watch,
 		trigger,
 		setError,
-		formState: { errors },
+		formState: { errors, isSubmitting },
 	} = useForm<ReportFormData>({
-		defaultValues: { category: "", title: "", description: "" },
+		defaultValues: { category: "", title: "", description: "", photo: null },
 	});
 
 	const selectedCategory = watch("category");
+	const selectedPhoto = watch("photo");
 
 	const handleClose = () => {
 		setIsClosing(true);
@@ -67,15 +71,41 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 			return;
 		}
 
-		createReport({
-			category: data.category as category_type,
-			title: data.title,
-			description: data.description,
-			latitude: coords.lat,
-			longitude: coords.lng,
-			address: coords.address,
-		});
-		handleClose();
+		try {
+			let storageId: string | undefined;
+
+			if (data.photo) {
+				const postUrl = await generateUploadUrl();
+				const result = await fetch(postUrl, {
+					method: "POST",
+					headers: { "Content-Type": data.photo.type },
+					body: data.photo,
+				});
+
+				if (!result.ok) throw new Error("Failed to upload image");
+
+				const json = await result.json();
+				storageId = json.storageId;
+			}
+
+			await createReport({
+				category: data.category as category_type,
+				title: data.title,
+				description: data.description,
+				latitude: coords.lat,
+				longitude: coords.lng,
+				address: coords.address,
+				photo_storage_id: storageId as Id<"_storage">,
+			});
+
+			handleClose();
+		} catch (error) {
+			console.error("Report submission failed:", error);
+			setError("root", {
+				type: "manual",
+				message: "Failed to submit report. Please try again.",
+			});
+		}
 	};
 
 	return (
@@ -134,6 +164,7 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 										{...register("title", { required: "Title is required" })}
 										className="w-full p-3 rounded-md border-2 border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-border"
 										placeholder="E.g., Pothole on Main St"
+										disabled={isSubmitting}
 									/>
 									{errors.title && (
 										<p className="text-xs text-destructive font-bold">
@@ -164,6 +195,7 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 										})}
 										className="w-full p-3 rounded-md border-2 border-border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-ring"
 										placeholder="Please provide details about the issue..."
+										disabled={isSubmitting}
 									/>
 									{errors.description && (
 										<p className="text-xs text-destructive font-bold">
@@ -172,7 +204,10 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 									)}
 								</div>
 
-								<PhotoPlaceholder />
+								<PhotoUpload
+									selectedFile={selectedPhoto}
+									onFileSelect={(file) => setValue("photo", file)}
+								/>
 							</div>
 						)}
 					</form>
@@ -182,6 +217,7 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 					step={step}
 					onNext={handleNext}
 					onBack={() => setStep(1)}
+					isSubmitting={isSubmitting}
 				/>
 			</div>
 		</div>
