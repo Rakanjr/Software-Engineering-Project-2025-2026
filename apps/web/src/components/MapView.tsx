@@ -166,11 +166,13 @@ export function MapView({ onOpenReportModal, mapState, isManagerView }: MapViewP
 
 			<MapLegend />
 
-			<MapActionButtons
-				hasPinnedCoords={!!pinnedCoords}
-				onClearPin={() => setPinnedCoords(null)}
-				onCreateReport={handleCreateReport}
-			/>
+			{!isManagerView && (
+                <MapActionButtons
+                    hasPinnedCoords={!!pinnedCoords}
+                    onClearPin={() => setPinnedCoords(null)}
+                    onCreateReport={handleCreateReport}
+                />
+            )}
 
 			<MapGL
 				initialViewState={{
