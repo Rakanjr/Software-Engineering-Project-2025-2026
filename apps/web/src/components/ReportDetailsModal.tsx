@@ -43,7 +43,7 @@ export function ReportDetailsModal({
 			onClick={onClose}
 		>
 			<div
-				className="w-full max-w-3xl rounded-xl border-2 border-border bg-background shadow-retro-big flex flex-col max-h-full overflow-hidden"
+				className="w-full max-w-3xl rounded-xl border-2 border-border bg-background shadow-retro-big flex flex-col max-h-full overflow-hidden relative"
 				onClick={(e) => e.stopPropagation()}
 			>
 				<div className="flex items-center justify-between border-b-2 border-border px-6 py-5 shrink-0">
@@ -142,13 +142,7 @@ export function ReportDetailsModal({
 						</p>
 					</div>
 
-					{/* <div className="space-y-2">
-						<Comments reportId={activeReport._id as Id<"reports">}/>
-					</div> */}
-
-					<div className="space-y-2">
-						<CommentsTest reportId={activeReport._id as Id<"reports">}/>
-					</div>
+					<CommentsTest reportId={activeReport._id as Id<"reports">} />
 				</div>
 			</div>
 		</div>

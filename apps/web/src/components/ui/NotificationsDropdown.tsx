@@ -1,3 +1,4 @@
+import { Activity, Info, MessageCircle, Reply, ThumbsUp } from "lucide-react";
 import { useMemo, useState } from "react";
 
 export type Notification = {
@@ -8,6 +9,7 @@ export type Notification = {
 	time: string;
 	createdAt: number;
 	read: boolean;
+	type?: string;
 };
 
 interface NotificationsDropdownProps {
@@ -16,26 +18,21 @@ interface NotificationsDropdownProps {
 	onMarkAllAsRead: () => void;
 }
 
-export const TempNotifications: Notification[] = [
-	{
-		id: "1",
-		reportId: "1",
-		title: "New Issue Reported",
-		message: "A new issue has been reported in your area.",
-		time: "2nd Mar, 10:30",
-		createdAt: Date.now(),
-		read: false,
-	},
-	{
-		id: "2",
-		reportId: "2",
-		title: "Issue Resolved",
-		message: "An issue you reported has been resolved.",
-		time: "1st Mar, 14:20",
-		createdAt: Date.now() - 1000,
-		read: false,
-	},
-];
+const getNotificationIcon = (type?: string, isRead?: boolean) => {
+	const colorClass = isRead ? "text-muted-foreground/60" : "text-foreground";
+	switch (type) {
+		case "NEW_UPVOTE":
+			return <ThumbsUp size={16} className={colorClass} />;
+		case "NEW_COMMENT":
+			return <MessageCircle size={16} className={colorClass} />;
+		case "NEW_REPLY":
+			return <Reply size={16} className={colorClass} />;
+		case "STATUS_UPDATE":
+			return <Activity size={16} className={colorClass} />;
+		default:
+			return <Info size={16} className={colorClass} />;
+	}
+};
 
 export function NotificationsDropdown({
 	notifications,
@@ -97,12 +94,11 @@ export function NotificationsDropdown({
 								!notification.read ? "bg-muted/40" : "bg-background"
 							}`}
 						>
-							<div className="flex items-start gap-3">
-								<div className="mt-1 shrink-0">
-									{!notification.read ? (
-										<div className="w-3 h-3 bg-destructive rounded-full" />
-									) : (
-										<div className="w-3 h-3 bg-muted rounded-full" />
+							<div className="flex items-start gap-4">
+								<div className="mt-0.5 shrink-0 relative flex items-center justify-center w-8 h-8 rounded-full bg-muted/40 shadow-sm border border-border/50">
+									{getNotificationIcon(notification.type, notification.read)}
+									{!notification.read && (
+										<div className="absolute top-0 right-0 w-2.5 h-2.5 bg-destructive rounded-full border-2 border-background" />
 									)}
 								</div>
 
