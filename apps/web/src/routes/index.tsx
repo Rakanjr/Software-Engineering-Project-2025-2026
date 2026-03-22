@@ -1,8 +1,8 @@
 import { SignInButton } from "@clerk/clerk-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
-import { ViewContainer } from "@/components/ViewContainer";
 import { SyncUser } from "@/components/SyncUser";
+import { ViewContainer } from "@/components/ViewContainer";
 
 export const Route = createFileRoute("/")({
 	component: RouteComponent,
