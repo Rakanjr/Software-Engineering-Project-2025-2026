@@ -1,10 +1,15 @@
 import { SignInButton } from "@clerk/clerk-react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Authenticated, AuthLoading, Unauthenticated, useQuery } from "convex/react";
-import { ViewContainer } from "@/components/ViewContainer";
-import { SyncUser } from "@/components/SyncUser";
-import { ManagementDashboard } from "@/components/ManagementDashboard";
 import { api } from "@urban-fix/backend/convex/_generated/api";
+import {
+	Authenticated,
+	AuthLoading,
+	Unauthenticated,
+	useQuery,
+} from "convex/react";
+import { ManagementDashboard } from "@/components/ManagementDashboard";
+import { SyncUser } from "@/components/SyncUser";
+import { ViewContainer } from "@/components/ViewContainer";
 
 export const Route = createFileRoute("/")({
 	component: RouteComponent,
@@ -16,7 +21,11 @@ function RouteComponent() {
 		<>
 			<Authenticated>
 				<SyncUser />
-				{currentUser?.role === "manager" ? (<ManagementDashboard />) : (<ViewContainer />)}
+				{currentUser?.role === "manager" ? (
+					<ManagementDashboard />
+				) : (
+					<ViewContainer />
+				)}
 			</Authenticated>
 
 			<Unauthenticated>
