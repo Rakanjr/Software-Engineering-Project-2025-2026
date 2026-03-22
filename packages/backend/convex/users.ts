@@ -3,6 +3,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query } from "./_generated/server";
+
 export const upsertUser = internalMutation({
 	args: {
 		clerkId: v.string(),
@@ -12,11 +13,11 @@ export const upsertUser = internalMutation({
 		imageUrl: v.optional(v.string()),
 	},
 	handler: async (ctx, args) => {
-		// if user exists, update it.
 		const user = await ctx.db
 			.query("users")
 			.withIndex("by_clerkId", (q) => q.eq("clerkId", args.clerkId))
 			.unique();
+
 		if (user) {
 			await ctx.db.patch(user._id, {
 				email: args.email,
@@ -54,7 +55,6 @@ export const deleteClerkUser = internalMutation({
 
 export const createUser = mutation({
 	args: {},
-
 	handler: async (ctx): Promise<Id<"users">> => {
 		const identity = await ctx.auth.getUserIdentity();
 		if (!identity) throw new ConvexError({ code: ERRORS.UNAUTHENTICATED });
@@ -83,5 +83,26 @@ export const getCurrentUser = query({
 			.query("users")
 			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
 			.unique();
+	},
+});
+
+export const updateRole = mutation({
+	args: {
+		role: v.union(v.literal("user"), v.literal("manager")),
+	},
+	handler: async (ctx, { role }) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new ConvexError({ code: ERRORS.UNAUTHENTICATED });
+
+		const user = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		if (!user) throw new ConvexError({ code: ERRORS.USER_NOT_FOUND });
+
+		await ctx.db.patch(user._id, { role });
+
+		return { success: true, role };
 	},
 });
