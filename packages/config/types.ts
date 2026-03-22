@@ -39,9 +39,10 @@ export type ReportDetailsType = Doc<"reports"> &
 		distanceMeters: number;
 		reporterName?: string;
 		hasUpvoted: boolean;
+		isOwnedByCurrentUser: boolean;
 	};
 
 export type CommentDetials = Doc<"comments"> & {
 	text: string;
 	createdAt: number;
-}
+};

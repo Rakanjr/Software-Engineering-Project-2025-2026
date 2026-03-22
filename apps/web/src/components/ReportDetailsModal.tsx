@@ -1,7 +1,7 @@
 import { api } from "@urban-fix/backend/convex/_generated/api";
 import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 import type { ReportDetailsType } from "@urban-fix/config";
-import { ArrowUp, Calendar, MapPin, User } from "lucide-react";
+import { ArrowUp, Calendar, MapPin, Trash2, User } from "lucide-react";
 import { useEffect } from "react";
 import { useErrorCatchingMutation } from "@/hooks/useErrorCatchingMutation";
 import { ModalCloseButton } from "./ModalCloseButton";
@@ -17,6 +17,7 @@ export function ReportDetailsModal({
 	onClose,
 }: ReportDetailsModalProps) {
 	const toggleUpvote = useErrorCatchingMutation(api.reports.toggleUpvote);
+	const deleteReport = useErrorCatchingMutation(api.reports.deleteReport);
 
 	useEffect(() => {
 		if (activeReport) {
@@ -36,6 +37,7 @@ export function ReportDetailsModal({
 	if (!activeReport) return null;
 
 	const hasUpvoted = activeReport.hasUpvoted;
+	const isOwnedByCurrentUser = activeReport.isOwnedByCurrentUser;
 
 	return (
 		<div
@@ -76,23 +78,50 @@ export function ReportDetailsModal({
 							</span>
 						</div>
 
-						<button
-							type="button"
-							onClick={(e) => {
-								e.stopPropagation();
-								toggleUpvote({ reportId: activeReport._id as Id<"reports"> });
-							}}
-							className={`flex items-center justify-center gap-2 border-2 border-border rounded-md px-4 py-2 transition-all hover:-translate-y-1 hover:shadow-retro-big cursor-pointer group ${
-								hasUpvoted
-									? "bg-primary text-primary-foreground shadow-retro hover:bg-primary/90"
-									: "bg-background text-foreground hover:bg-accent"
-							}`}
-						>
-							<ArrowUp className="w-5 h-5 transition-transform group-hover:-translate-y-0.5" />
-							<span className="font-bold">
-								{activeReport.upvote_count || 0}
-							</span>
-						</button>
+						<div className="flex items-center gap-3">
+							<button
+								type="button"
+								onClick={(e) => {
+									e.stopPropagation();
+									toggleUpvote({ reportId: activeReport._id as Id<"reports"> });
+								}}
+								className={`flex items-center justify-center gap-2 border-2 border-border rounded-md px-4 py-2 transition-all hover:-translate-y-1 hover:shadow-retro-big cursor-pointer group ${
+									hasUpvoted
+										? "bg-primary text-primary-foreground shadow-retro hover:bg-primary/90"
+										: "bg-background text-foreground hover:bg-accent"
+								}`}
+							>
+								<ArrowUp className="w-5 h-5 transition-transform group-hover:-translate-y-0.5" />
+								<span className="font-bold">
+									{activeReport.upvote_count || 0}
+								</span>
+							</button>
+
+							{isOwnedByCurrentUser && (
+								<button
+									type="button"
+									onClick={async (e) => {
+										e.stopPropagation();
+
+										const confirmed = window.confirm(
+											"Are you sure you want to delete this report?",
+										);
+
+										if (!confirmed) return;
+
+										await deleteReport({
+											reportId: activeReport._id as Id<"reports">,
+										});
+
+										onClose();
+									}}
+									className="flex items-center justify-center gap-2 border-2 border-destructive rounded-md px-4 py-2 transition-all hover:-translate-y-1 hover:shadow-retro-big cursor-pointer bg-destructive text-destructive-foreground"
+								>
+									<Trash2 className="w-5 h-5" />
+									<span className="font-bold">Delete</span>
+								</button>
+							)}
+						</div>
 					</div>
 
 					<div className="space-y-2">
