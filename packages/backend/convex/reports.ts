@@ -44,7 +44,7 @@ export const createReport = mutation({
 			latitude: args.latitude,
 			longitude: args.longitude,
 			address: args.address,
-			photo_url: photo_url,
+			photo_url,
 		});
 
 		const reportId = await ctx.db.insert("reports", {
@@ -80,11 +80,16 @@ export const getNearbyReports = query({
 		const identity = await ctx.auth.getUserIdentity();
 		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
 
-		if (args.zoom < MIN_ZOOM_LEVEL)
+		const currentUser = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		if (args.zoom < MIN_ZOOM_LEVEL) {
 			throw new ConvexError({ code: ERRORS.INVALID_ARGUMENT });
+		}
 
 		let radiusMeters = 40000 / 2 ** (args.zoom - 10);
-
 		radiusMeters = Math.max(MIN_DISTANCE_REPORT_DETECTION_METERS, radiusMeters);
 
 		const latOffset = radiusMeters / METERS_PER_DEGREE;
@@ -96,7 +101,6 @@ export const getNearbyReports = query({
 		const lngMin = args.userLng - lngOffset;
 		const lngMax = args.userLng + lngOffset;
 
-		// query locations within the Latitude Bounding Box (to minimize the amount of reports in the memory)
 		const roughLocations = await ctx.db
 			.query("locations")
 			.withIndex("by_latitude", (q) =>
@@ -104,7 +108,6 @@ export const getNearbyReports = query({
 			)
 			.collect();
 
-		// filter in-memory by Longitude and exact Haversine distance
 		const validLocations = [];
 		for (const location of roughLocations) {
 			if (location.longitude < lngMin || location.longitude > lngMax) continue;
@@ -140,15 +143,13 @@ export const getNearbyReports = query({
 						photo_url: loc.photo_url,
 						distanceMeters: loc.distanceMeters,
 						reporterName: reporter?.givenName,
+						isOwnedByCurrentUser: !!currentUser
+							? report.user_id === currentUser._id
+							: false,
 					});
 				}
 			}),
 		);
-
-		const currentUser = await ctx.db
-			.query("users")
-			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
-			.unique();
 
 		const reportsWithUpvotes: ReportDetailsType[] = await Promise.all(
 			reportsWithLocations.map(async (report) => {
@@ -276,6 +277,7 @@ export const getPaginatedReportsForListView = query({
 							photo_url: loc.photo_url,
 							distanceMeters: loc.distanceMeters,
 							reporterName: reporter?.givenName,
+							isOwnedByCurrentUser: report.user_id === currentUser._id,
 						});
 					}
 					return filteredLocalReports;
@@ -341,7 +343,6 @@ export const toggleUpvote = mutation({
 			)
 			.first();
 
-		// delete if the user has an upvote
 		if (existingUpvote) {
 			await ctx.db.delete(existingUpvote._id);
 			await ctx.db.patch(args.reportId, {
@@ -409,6 +410,69 @@ export const getReportById = query({
 			distanceMeters: 0,
 			reporterName: reporter?.givenName,
 			hasUpvoted: !!existingUpvote,
+			isOwnedByCurrentUser: report.user_id === currentUser._id,
 		};
+	},
+});
+
+export const deleteReport = mutation({
+	args: {
+		reportId: v.id("reports"),
+	},
+	handler: async (ctx, { reportId }) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
+
+		const currentUser = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		if (!currentUser) throw new Error(ERRORS.USER_NOT_FOUND);
+
+		const report = await ctx.db.get(reportId);
+		if (!report) throw new Error(ERRORS.REPORT_NOT_FOUND);
+
+		if (report.user_id !== currentUser._id) {
+			throw new Error("You can only delete your own reports.");
+		}
+
+		const relatedNotifications = await ctx.db.query("notifications").collect();
+		for (const notification of relatedNotifications) {
+			if (notification.report_id === reportId) {
+				await ctx.db.delete(notification._id);
+			}
+		}
+
+		const relatedUpvotes = await ctx.db.query("user_upvotes").collect();
+		for (const upvote of relatedUpvotes) {
+			if (upvote.report_id === reportId) {
+				await ctx.db.delete(upvote._id);
+			}
+		}
+
+		const relatedComments = await ctx.db
+			.query("comments")
+			.withIndex("by_reportId", (q) => q.eq("reportId", reportId))
+			.collect();
+
+		for (const comment of relatedComments) {
+			await ctx.db.delete(comment._id);
+		}
+
+		const locationId = report.location_id;
+
+		await ctx.db.delete(reportId);
+
+		const remainingReportsAtLocation = await ctx.db
+			.query("reports")
+			.withIndex("by_location_id", (q) => q.eq("location_id", locationId))
+			.collect();
+
+		if (remainingReportsAtLocation.length === 0) {
+			await ctx.db.delete(locationId);
+		}
+
+		return { success: true };
 	},
 });
