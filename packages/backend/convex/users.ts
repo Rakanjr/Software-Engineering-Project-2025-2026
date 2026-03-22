@@ -2,8 +2,7 @@ import { ERRORS } from "@urban-fix/config";
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { internalMutation, mutation } from "./_generated/server";
-
+import { internalMutation, mutation, query } from "./_generated/server";
 export const upsertUser = internalMutation({
 	args: {
 		clerkId: v.string(),
@@ -71,5 +70,18 @@ export const createUser = mutation({
 			lastName: identity.familyName ?? undefined,
 			imageUrl: identity.pictureUrl ?? undefined,
 		});
+	},
+});
+
+export const getCurrentUser = query({
+	args: {},
+	handler: async (ctx) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) return null;
+
+		return await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
 	},
 });
