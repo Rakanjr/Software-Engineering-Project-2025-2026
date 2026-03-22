@@ -64,6 +64,7 @@ export default defineSchema({
 		reportId: v.optional(v.id("reports")),
 		parentId: v.optional(v.id("comments")),
 		text: v.string(),
-		createdAt: v.number()
-	}).index("by_reportId", ["reportId"])
+		createdAt: v.number(),
+		userId: v.optional(v.id("users")),
+	}).index("by_reportId", ["reportId"]),
 });
