@@ -1,9 +1,10 @@
 import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
+import { MoreHorizontal, Reply, Trash2 } from "lucide-react";
 import type React from "react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { useCommentsState } from "@/hooks/useCommentsState";
 import DropDown from "./dropdown";
-import { PrimaryButton } from "@/components/ui/PrimaryButton";
 
 type CommentType = {
 	id: string;
@@ -49,6 +50,49 @@ function CommentsTest({ reportId }: { reportId: Id<"reports"> }) {
 	const [openDropDownComment, setOpenDropDownComment] = useState<string | null>(
 		null,
 	);
+	const [closingDropDownComment, setClosingDropDownComment] = useState<
+		string | null
+	>(null);
+
+	const closeDropdown = useCallback(() => {
+		if (openDropDownComment) {
+			setClosingDropDownComment(openDropDownComment);
+			setOpenDropDownComment(null);
+			setTimeout(() => {
+				setClosingDropDownComment(null);
+			}, 200);
+		}
+	}, [openDropDownComment]);
+
+	const toggleDropdown = (id: string, e: React.MouseEvent) => {
+		e.stopPropagation();
+		if (openDropDownComment === id) {
+			closeDropdown();
+		} else {
+			setOpenDropDownComment(id);
+			setClosingDropDownComment(null);
+		}
+	};
+
+	useEffect(() => {
+		const handleClickOutside = (e: MouseEvent) => {
+			const target = e.target as HTMLElement;
+			if (
+				target.closest(".comment-dropdown") ||
+				target.closest(".comment-dropdown-trigger")
+			) {
+				return;
+			}
+			closeDropdown();
+		};
+
+		if (openDropDownComment !== null) {
+			document.addEventListener("mousedown", handleClickOutside);
+		}
+		return () => {
+			document.removeEventListener("mousedown", handleClickOutside);
+		};
+	}, [openDropDownComment, closeDropdown]);
 
 	const nestedComments = splitRepliesById(comments);
 	const handleKeyDown = async (
@@ -97,34 +141,45 @@ function CommentsTest({ reportId }: { reportId: Id<"reports"> }) {
 
 						<button
 							type="button"
-							onClick={() =>
-								setOpenDropDownComment(
-									openDropDownComment === comment.id ? null : comment.id,
-								)
-							}
-							className="text-sm px-2 py-1 rounded hover:bg-muted"
+							onClick={(e) => toggleDropdown(comment.id, e)}
+							className="comment-dropdown-trigger text-sm p-2 rounded-md hover:bg-muted transition-colors"
 						>
-							...
+							<MoreHorizontal className="h-5 w-5 text-muted-foreground" />
 						</button>
 					</div>
 
-					{openDropDownComment === comment.id && (
-						<DropDown
-							className="left-0 right-auto w-full bg-background text-muted-foreground rounded-lg border-2 border-border shadow-retro p-1"
-							itemClassName="px-4 py-3 text-muted-foreground"
-							data={[{ label: "Reply" }, { label: "Delete" }]}
-							onSelect={async (item) => {
-								if (item.label === "Reply") {
-									setReplyToId(comment.id as Id<"comments">);
-								}
-								if (item.label === "Delete") {
-									console.log("starting delete CommentsTest");
-									await removeComment(comment.id as Id<"comments">);
-									console.log("finished commentsTest");
-								}
-								setOpenDropDownComment(null);
-							}}
-						/>
+					{(openDropDownComment === comment.id ||
+						closingDropDownComment === comment.id) && (
+						<div className="comment-dropdown absolute right-0 top-8 z-50">
+							<DropDown
+								className={`right-0 left-auto w-44 bg-background text-foreground rounded-xl border-2 border-border shadow-retro p-1 origin-top-right ${
+									closingDropDownComment === comment.id
+										? "animate-out fade-out zoom-out duration-200"
+										: "animate-in fade-in zoom-in duration-200"
+								}`}
+								itemClassName="px-3 py-2 text-sm font-bold text-foreground hover:bg-muted rounded-md transition-colors"
+								data={[
+									{
+										label: "Reply",
+										icon: <Reply className="h-4 w-4 mr-2" />,
+									},
+									{
+										label: "Delete",
+										icon: <Trash2 className="h-4 w-4 mr-2" />,
+										danger: true,
+									},
+								]}
+								onSelect={async (item) => {
+									if (item.label === "Reply") {
+										setReplyToId(comment.id as Id<"comments">);
+										closeDropdown();
+									} else if (item.label === "Delete") {
+										await removeComment(comment.id as Id<"comments">);
+										closeDropdown();
+									}
+								}}
+							/>
+						</div>
 					)}
 				</div>
 			</div>
