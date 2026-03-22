@@ -357,6 +357,16 @@ export const toggleUpvote = mutation({
 		await ctx.db.patch(args.reportId, {
 			upvote_count: report.upvote_count + 1,
 		});
+
+		if (user._id !== report.user_id) {
+			await ctx.db.insert("notifications", {
+				report_id: args.reportId,
+				user_id: report.user_id,
+				type: "NEW_UPVOTE",
+				title: "New Upvote on Your Report",
+				message: `${user.givenName} upvoted your report: ${report.title}`,
+			});
+		}
 	},
 });
 

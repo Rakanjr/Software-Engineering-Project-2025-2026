@@ -30,6 +30,31 @@ export const createComments = mutation({
 			createdAt: args.createdAt,
 			userId: user._id,
 		});
+
+		const report = await ctx.db.get(args.reportId);
+
+		if (args.parentId) {
+			const parentComment = await ctx.db.get(args.parentId);
+			if (parentComment && parentComment.userId && parentComment.userId !== user._id) {
+				await ctx.db.insert("notifications", {
+					report_id: args.reportId,
+					user_id: parentComment.userId,
+					type: "NEW_REPLY",
+					title: "New Reply to Your Comment",
+					message: `${user.givenName} replied to your comment on: ${report?.title || "a report"}`,
+				});
+			}
+		} else {
+			if (report && report.user_id !== user._id) {
+				await ctx.db.insert("notifications", {
+					report_id: args.reportId,
+					user_id: report.user_id,
+					type: "NEW_COMMENT",
+					title: "New Comment on Your Report",
+					message: `${user.givenName} commented on your report: ${report.title}`,
+				});
+			}
+		}
 	},
 });
 

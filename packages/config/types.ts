@@ -29,6 +29,8 @@ export const NOTIFICATION_TYPES = [
 	"STATUS_UPDATE",
 	"NEW_COMMENT",
 	"UPVOTE_MILESTONE",
+	"NEW_UPVOTE",
+	"NEW_REPLY",
 ] as const;
 export type notification_type = (typeof NOTIFICATION_TYPES)[number];
 

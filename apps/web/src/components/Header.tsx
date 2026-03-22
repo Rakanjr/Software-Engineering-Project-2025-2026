@@ -1,17 +1,16 @@
-import { Bell, List, Map as MapIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { api } from "@urban-fix/backend/convex/_generated/api";
 import type { Id } from "@urban-fix/backend/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
-import { api } from "@urban-fix/backend/convex/_generated/api";
+import { Bell, List, Map as MapIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import AccountButton from "./ui/AccountButton";
-import ViewSelectorButton from "./ui/ViewSelectorButton";
-import { BodyText, PageTitle } from "./ui/typography";
 import {
-	NotificationsDropdown,
-	TempNotifications,
 	type Notification,
+	NotificationsDropdown,
 } from "./ui/NotificationsDropdown";
+import { BodyText, PageTitle } from "./ui/Typography";
+import ViewSelectorButton from "./ui/ViewSelectorButton";
 
 interface HeaderProps {
 	activeView: "map" | "list";
@@ -29,8 +28,7 @@ export function Header({
 	const markAllAsRead = useMutation(api.notifications.markAllAsRead);
 
 	const [showNotifications, setShowNotifications] = useState(false);
-	const [notifications, setNotifications] =
-		useState<Notification[]>(TempNotifications);
+	const [notifications, setNotifications] = useState<Notification[]>([]);
 
 	const notificationsRef = useRef<HTMLDivElement | null>(null);
 
@@ -67,12 +65,11 @@ export function Header({
 					time: new Date(notification._creationTime).toLocaleString(),
 					createdAt: notification._creationTime,
 					read: Boolean(notification.opened_at),
+					type: notification.type,
 				}))
 				.sort((a, b) => b.createdAt - a.createdAt);
 
 			setNotifications(mappedNotifications);
-		} else {
-			setNotifications(TempNotifications);
 		}
 	}, [notificationsQuery]);
 
