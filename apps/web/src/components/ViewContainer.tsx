@@ -32,7 +32,7 @@ export function ViewContainer() {
 			<Header activeView={activeView} onViewChange={setActiveView} accessibility={accessibility} setAccessibility={setAccessibility}/>
 			<main className="flex-1 bg-background">
 				{activeView === "map" ? (
-					<MapView onOpenReportModal={handleOpenModal} mapState={mapState} accessibility={accessibility} setAccessibility={setAccessibility} />
+					<MapView onOpenReportModal={handleOpenModal} mapState={mapState} accessibility={accessibility} />
 				) : (
 					<ListView
 						currentCoords={mapState.currentCoords}

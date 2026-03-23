@@ -26,10 +26,9 @@ interface MapViewProps {
 	) => void;
 	mapState: ReturnType<typeof useMapState>;
 	accessibility: "standard" | "colourblind";
-	setAccessibility: (layer: "standard" | "colourblind") => void;
 }
 
-export function MapView({ onOpenReportModal, mapState, accessibility, setAccessibility }: MapViewProps) {
+export function MapView({ onOpenReportModal, mapState, accessibility }: MapViewProps) {
 	const { resolvedTheme } = useTheme();
 	const geoControlRef = useRef<maplibregl.GeolocateControl>(null);
 
@@ -214,6 +213,7 @@ export function MapView({ onOpenReportModal, mapState, accessibility, setAccessi
 					onReportClick={(report) =>
 						setActiveReportId(report._id as Id<"reports">)
 					}
+					accessibility={accessibility}
 				/>
 			</MapGL>
 		</div>

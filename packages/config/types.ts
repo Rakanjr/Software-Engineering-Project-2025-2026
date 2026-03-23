@@ -22,6 +22,14 @@ export const CATEGORY_ICONS: Record<category_type, string> = {
 	Other: "HelpCircle",
 };
 
+// Colour-blind / accessible category icon shapes
+export const CATEGORY_SHAPES: Record<category_type, string> = {
+  "Road/Path Hazard": "rounded-lg",
+  Infrastructure: "rounded-none",
+  Sanitation: "rotate-45",
+  Other: "rounded-full",
+};
+
 export const STATUS_TYPES = ["Reported", "In Progress", "Resolved"] as const;
 export type status_type = (typeof STATUS_TYPES)[number];
 
