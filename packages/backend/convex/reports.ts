@@ -11,7 +11,6 @@ import {
 	STATUS_TYPES,
 } from "@urban-fix/config";
 import { ConvexError, v } from "convex/values";
-import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { haversineMeters, toRadians } from "./helpers";
 
@@ -20,7 +19,7 @@ export const createReport = mutation({
 		latitude: v.number(),
 		longitude: v.number(),
 		address: v.optional(v.string()),
-		photo_url: v.optional(v.string()),
+		photo_storage_id: v.optional(v.id("_storage")),
 		title: v.string(),
 		description: v.optional(v.string()),
 		category: v.union(...CATEGORY_TYPES.map((c) => v.literal(c))),
@@ -33,17 +32,22 @@ export const createReport = mutation({
 			.query("users")
 			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
 			.unique();
-
 		if (!user) throw new Error(ERRORS.USER_NOT_FOUND);
+
+		let photo_url: string | undefined;
+		if (args.photo_storage_id) {
+			photo_url =
+				(await ctx.storage.getUrl(args.photo_storage_id)) ?? undefined;
+		}
 
 		const locationId = await ctx.db.insert("locations", {
 			latitude: args.latitude,
 			longitude: args.longitude,
 			address: args.address,
-			photo_url: args.photo_url,
+			photo_url,
 		});
 
-		return await ctx.db.insert("reports", {
+		const reportId = await ctx.db.insert("reports", {
 			user_id: user._id,
 			location_id: locationId,
 			title: args.title,
@@ -53,6 +57,16 @@ export const createReport = mutation({
 			upvote_count: 0,
 			updated_at: Date.now(),
 		});
+
+		await ctx.db.insert("notifications", {
+			report_id: reportId,
+			user_id: user._id,
+			type: "STATUS_UPDATE",
+			title: "New report created",
+			message: args.title,
+		});
+
+		return reportId;
 	},
 });
 
@@ -66,11 +80,16 @@ export const getNearbyReports = query({
 		const identity = await ctx.auth.getUserIdentity();
 		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
 
-		if (args.zoom < MIN_ZOOM_LEVEL)
+		const currentUser = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		if (args.zoom < MIN_ZOOM_LEVEL) {
 			throw new ConvexError({ code: ERRORS.INVALID_ARGUMENT });
+		}
 
 		let radiusMeters = 40000 / 2 ** (args.zoom - 10);
-
 		radiusMeters = Math.max(MIN_DISTANCE_REPORT_DETECTION_METERS, radiusMeters);
 
 		const latOffset = radiusMeters / METERS_PER_DEGREE;
@@ -82,7 +101,6 @@ export const getNearbyReports = query({
 		const lngMin = args.userLng - lngOffset;
 		const lngMax = args.userLng + lngOffset;
 
-		// query locations within the Latitude Bounding Box (to minimize the amount of reports in the memory)
 		const roughLocations = await ctx.db
 			.query("locations")
 			.withIndex("by_latitude", (q) =>
@@ -90,7 +108,6 @@ export const getNearbyReports = query({
 			)
 			.collect();
 
-		// filter in-memory by Longitude and exact Haversine distance
 		const validLocations = [];
 		for (const location of roughLocations) {
 			if (location.longitude < lngMin || location.longitude > lngMax) continue;
@@ -126,15 +143,13 @@ export const getNearbyReports = query({
 						photo_url: loc.photo_url,
 						distanceMeters: loc.distanceMeters,
 						reporterName: reporter?.givenName,
+						isOwnedByCurrentUser: !!currentUser
+							? report.user_id === currentUser._id
+							: false,
 					});
 				}
 			}),
 		);
-
-		const currentUser = await ctx.db
-			.query("users")
-			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
-			.unique();
 
 		const reportsWithUpvotes: ReportDetailsType[] = await Promise.all(
 			reportsWithLocations.map(async (report) => {
@@ -177,13 +192,11 @@ export const getPaginatedReportsForListView = query({
 		const identity = await ctx.auth.getUserIdentity();
 		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
 
-		let currentUser: Doc<"users"> | null;
-		if (identity) {
-			currentUser = await ctx.db
-				.query("users")
-				.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
-				.unique();
-		}
+		const currentUser = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+		if (!currentUser) throw new Error(ERRORS.USER_NOT_FOUND);
 
 		const UOB_LAT = 52.453;
 		const UOB_LNG = -1.928;
@@ -231,7 +244,6 @@ export const getPaginatedReportsForListView = query({
 
 		const reportsWithLocations: Omit<ReportDetailsType, "hasUpvoted">[] = [];
 
-		// loop through valid locations in chunks
 		for (let i = 0; i < validLocations.length; i += BATCH_SIZE) {
 			if (reportsWithLocations.length >= targetLimit) break;
 
@@ -265,6 +277,7 @@ export const getPaginatedReportsForListView = query({
 							photo_url: loc.photo_url,
 							distanceMeters: loc.distanceMeters,
 							reporterName: reporter?.givenName,
+							isOwnedByCurrentUser: report.user_id === currentUser._id,
 						});
 					}
 					return filteredLocalReports;
@@ -280,17 +293,14 @@ export const getPaginatedReportsForListView = query({
 
 		const pageWithUpvotes: ReportDetailsType[] = await Promise.all(
 			page.map(async (report) => {
-				let hasUpvoted = false;
+				const existingUpvote = await ctx.db
+					.query("user_upvotes")
+					.withIndex("by_user_and_report", (q) =>
+						q.eq("user_id", currentUser._id).eq("report_id", report._id),
+					)
+					.first();
 
-				if (currentUser) {
-					const existingUpvote = await ctx.db
-						.query("user_upvotes")
-						.filter((q) => q.eq(q.field("user_id"), currentUser._id))
-						.filter((q) => q.eq(q.field("report_id"), report._id))
-						.first();
-
-					hasUpvoted = !!existingUpvote;
-				}
+				const hasUpvoted = existingUpvote !== null;
 
 				return {
 					...report,
@@ -333,7 +343,6 @@ export const toggleUpvote = mutation({
 			)
 			.first();
 
-		// delete if the user has an upvote
 		if (existingUpvote) {
 			await ctx.db.delete(existingUpvote._id);
 			await ctx.db.patch(args.reportId, {
@@ -349,5 +358,145 @@ export const toggleUpvote = mutation({
 		await ctx.db.patch(args.reportId, {
 			upvote_count: report.upvote_count + 1,
 		});
+
+		if (user._id !== report.user_id) {
+			await ctx.db.insert("notifications", {
+				report_id: args.reportId,
+				user_id: report.user_id,
+				type: "NEW_UPVOTE",
+				title: "New Upvote on Your Report",
+				message: `${user.givenName} upvoted your report: ${report.title}`,
+			});
+		}
+	},
+});
+
+export const getManagerStats = query({
+    args: {},
+    handler: async (ctx) => {
+        const allReports = await ctx.db.query("reports").collect();
+
+        const total = allReports.length;
+        
+        const reported = allReports.filter((r) => r.status === "Reported" || !r.status).length;
+        const inProgress = allReports.filter((r) => r.status === "In Progress").length;
+        const resolved = allReports.filter((r) => r.status === "Resolved").length;
+        
+		//change to accessibility when it is implemented
+        const accessibility = allReports.filter((r) => r.category === "Infrastructure").length;
+
+        return {
+            total,
+            reported,
+            inProgress,
+            resolved,
+            accessibility
+        };
+    },
+});
+
+export const getReportById = query({
+	args: {
+		reportId: v.id("reports"),
+	},
+	handler: async (ctx, { reportId }) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
+
+		const currentUser = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		if (!currentUser) throw new Error(ERRORS.USER_NOT_FOUND);
+
+		const report = await ctx.db.get(reportId);
+		if (!report) return null;
+
+		const location = await ctx.db.get(report.location_id);
+		if (!location) return null;
+
+		const reporter = await ctx.db.get(report.user_id);
+
+		const existingUpvote = await ctx.db
+			.query("user_upvotes")
+			.withIndex("by_user_and_report", (q) =>
+				q.eq("user_id", currentUser._id).eq("report_id", report._id),
+			)
+			.first();
+
+		return {
+			...report,
+			latitude: location.latitude,
+			longitude: location.longitude,
+			address: location.address,
+			photo_url: location.photo_url,
+			distanceMeters: 0,
+			reporterName: reporter?.givenName,
+			hasUpvoted: !!existingUpvote,
+			isOwnedByCurrentUser: report.user_id === currentUser._id,
+		};
+	},
+});
+
+export const deleteReport = mutation({
+	args: {
+		reportId: v.id("reports"),
+	},
+	handler: async (ctx, { reportId }) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
+
+		const currentUser = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		if (!currentUser) throw new Error(ERRORS.USER_NOT_FOUND);
+
+		const report = await ctx.db.get(reportId);
+		if (!report) throw new Error(ERRORS.REPORT_NOT_FOUND);
+
+		if (report.user_id !== currentUser._id) {
+			throw new Error("You can only delete your own reports.");
+		}
+
+		const relatedNotifications = await ctx.db.query("notifications").collect();
+		for (const notification of relatedNotifications) {
+			if (notification.report_id === reportId) {
+				await ctx.db.delete(notification._id);
+			}
+		}
+
+		const relatedUpvotes = await ctx.db.query("user_upvotes").collect();
+		for (const upvote of relatedUpvotes) {
+			if (upvote.report_id === reportId) {
+				await ctx.db.delete(upvote._id);
+			}
+		}
+
+		const relatedComments = await ctx.db
+			.query("comments")
+			.withIndex("by_reportId", (q) => q.eq("reportId", reportId))
+			.collect();
+
+		for (const comment of relatedComments) {
+			await ctx.db.delete(comment._id);
+		}
+
+		const locationId = report.location_id;
+
+		await ctx.db.delete(reportId);
+
+		const remainingReportsAtLocation = await ctx.db
+			.query("reports")
+			.withIndex("by_location_id", (q) => q.eq("location_id", locationId))
+			.collect();
+
+		if (remainingReportsAtLocation.length === 0) {
+			await ctx.db.delete(locationId);
+		}
+
+		return { success: true };
 	},
 });

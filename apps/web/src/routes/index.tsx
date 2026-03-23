@@ -1,8 +1,16 @@
 import { SignInButton } from "@clerk/clerk-react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
-import { ViewContainer } from "@/components/ViewContainer";
+import { api } from "@urban-fix/backend/convex/_generated/api";
+import {
+	Authenticated,
+	AuthLoading,
+	Unauthenticated,
+	useQuery,
+} from "convex/react";
+import { ManagementDashboard } from "@/components/ManagementDashboard";
 import { SyncUser } from "@/components/SyncUser";
+import { ViewContainer } from "@/components/ViewContainer";
+import { useViewMode, ViewModeProvider } from "@/hooks/useViewMode";
 
 export const Route = createFileRoute("/")({
 	component: RouteComponent,
@@ -10,10 +18,25 @@ export const Route = createFileRoute("/")({
 
 function RouteComponent() {
 	return (
+		<ViewModeProvider>
+			<AppContent />
+		</ViewModeProvider>
+	);
+}
+
+function AppContent() {
+	const currentUser = useQuery(api.users.getCurrentUser);
+	const { viewMode } = useViewMode();
+
+	return (
 		<>
 			<Authenticated>
 				<SyncUser />
-				<ViewContainer />
+				{currentUser?.role === "manager" && viewMode === "manager" ? (
+					<ManagementDashboard />
+				) : (
+					<ViewContainer />
+				)}
 			</Authenticated>
 
 			<Unauthenticated>

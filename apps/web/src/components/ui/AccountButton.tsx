@@ -1,6 +1,16 @@
 // ! Remove clutter from hearder.tsx
 
-import { Eye, EyeOff, Moon, Sun, User, Settings, MessageCircleQuestion as Question, LogOut } from "lucide-react";
+import { useClerk } from "@clerk/clerk-react";
+import {
+	Eye, 
+	EyeOff, 
+	Moon,
+	Sun,
+	User,
+	Settings,
+	MessageCircleQuestion as Question,
+	LogOut,
+} from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "../theme-provider";
 import { RetroIconButton } from "./RetroIconButton";
@@ -13,6 +23,7 @@ interface AccountButtonProps {
 
 const AccountButton = ({ accessibility, setAccessibility }: AccountButtonProps) => {
   const { theme, setTheme } = useTheme();
+  const { signOut } = useClerk();
   const [open, setOpen] = useState(false);
 
   const items = [
@@ -42,61 +53,59 @@ const AccountButton = ({ accessibility, setAccessibility }: AccountButtonProps) 
     { label: "Logout", icon: <LogOut size={20} />, danger: true, dividerAbove: true},
   ];
 
-  return (
-    <div className="relative">
-      <RetroIconButton
-        onClick={() => setOpen(!open)}
-        aria-label="Open account menu"
-      >
-        <User size={20} className="text-foreground" />
-      </RetroIconButton>
+	return (
+		<div className="relative">
+			<RetroIconButton
+				onClick={() => setOpen(!open)}
+				aria-label="Open account menu"
+			>
+				<User size={20} className="text-foreground" />
+			</RetroIconButton>
 
-      {open && (
-        <DropDown
-          data={items}
-          onSelect={(item) => {
-            switch (item.label) {
-              case "Light Mode":
-                setTheme("light");
-                setAccessibility("standard");
-                break;
+			{open && (
+				<DropDown
+					data={items}
+					onSelect={async (item) => {
+						switch (item.label) {
+							case "Light Mode":
+								setTheme("light");
+								break;
 
-              case "Dark Mode":
-                setTheme("dark");
-                setAccessibility("standard");
-                break;
+							case "Dark Mode":
+								setTheme("dark");
+								break;
 
-              case "Standard Map":
-                setAccessibility("standard");
-                break;
+							case "Standard Map":
+								setAccessibility("standard");
+								break;
 
-              case "Colour-Blind Map":
-                setTheme("light");
-                setAccessibility("colourblind");
-                break;
+							case "Colour-Blind Map":
+								setTheme("light");
+								setAccessibility("colourblind");
+								break;
 
-              case "Settings":
-                console.log("Opens settings")
-                break;
+							case "Settings":
+								console.log("Opens settings");
+								break;
 
-              case "Help & Support":
-                console.log("Open help");
-                break;
+							case "Help & Support":
+								console.log("Open help");
+								break;
 
-              case "Logout":
-                console.log("Log out user");
-                break;
+							case "Logout":
+								await signOut({ redirectUrl: "/" });
+								break;
 
-              default:
-                console.warn("Unknown option:", item);
-            }
+							default:
+								console.warn("Unknown option:", item);
+						}
 
-            setOpen(false);
-          }}
-        />
-      )}
-    </div>
-  );
+						setOpen(false);
+					}}
+				/>
+			)}
+		</div>
+	);
 };
 
 export default AccountButton;

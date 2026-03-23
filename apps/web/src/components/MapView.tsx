@@ -26,9 +26,10 @@ interface MapViewProps {
 	) => void;
 	mapState: ReturnType<typeof useMapState>;
 	accessibility: "standard" | "colourblind";
+	isManagerView?: boolean;
 }
 
-export function MapView({ onOpenReportModal, mapState, accessibility }: MapViewProps) {
+export function MapView({ onOpenReportModal, mapState, isManagerView, accessibility }: MapViewProps) {
 	const { resolvedTheme } = useTheme();
 	const geoControlRef = useRef<maplibregl.GeolocateControl>(null);
 
@@ -100,6 +101,7 @@ export function MapView({ onOpenReportModal, mapState, accessibility }: MapViewP
 
 	const handleMapClick = useCallback(
 		(e: MapLayerMouseEvent) => {
+			if (isManagerView) return;
 			setActiveReportId(null);
 			setPinnedCoords({
 				lat: e.lngLat.lat,
@@ -166,11 +168,13 @@ export function MapView({ onOpenReportModal, mapState, accessibility }: MapViewP
 
 			<MapLegend />
 
-			<MapActionButtons
-				hasPinnedCoords={!!pinnedCoords}
-				onClearPin={() => setPinnedCoords(null)}
-				onCreateReport={handleCreateReport}
-			/>
+			{!isManagerView && (
+                <MapActionButtons
+                    hasPinnedCoords={!!pinnedCoords}
+                    onClearPin={() => setPinnedCoords(null)}
+                    onCreateReport={handleCreateReport}
+                />
+            )}
 
 			<MapGL
 				initialViewState={{
@@ -209,12 +213,14 @@ export function MapView({ onOpenReportModal, mapState, accessibility }: MapViewP
 				)}
 
 				<ReportMarkers
-					reports={displayedReports}
-					onReportClick={(report) =>
-						setActiveReportId(report._id as Id<"reports">)
-					}
+                    reports={displayedReports}
 					accessibility={accessibility}
-				/>
+                    onReportClick={(report) => {
+                        if (!isManagerView) {
+                            setActiveReportId(report._id as Id<"reports">);
+                        }
+                    }}
+                />
 			</MapGL>
 		</div>
 	);
