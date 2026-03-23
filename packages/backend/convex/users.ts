@@ -1,4 +1,4 @@
-import { ERRORS } from "@urban-fix/config";
+import { ERRORS, ROLE_TYPES } from "@urban-fix/config";
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
@@ -88,7 +88,7 @@ export const getCurrentUser = query({
 
 export const updateRole = mutation({
 	args: {
-		role: v.union(v.literal("user"), v.literal("manager")),
+		role: v.union(...ROLE_TYPES.map((role) => v.literal(role))),
 	},
 	handler: async (ctx, { role }) => {
 		const identity = await ctx.auth.getUserIdentity();
