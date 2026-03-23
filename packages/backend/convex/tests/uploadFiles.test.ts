@@ -1,12 +1,11 @@
-import { ERRORS } from "@urban-fix/config";
 import type { GenericMutationCtx } from "convex/server";
 import { convexTest, type TestConvex } from "convex-test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { api } from "./_generated/api";
-import type { DataModel, Id } from "./_generated/dataModel";
-import schema from "./schema";
+import { api } from "../_generated/api";
+import type { DataModel, Id } from "../_generated/dataModel";
+import schema from "../schema";
 
-const modules = import.meta.glob("./**/!(*.*.*)*.*s");
+const modules = import.meta.glob("../**/!(*.*.*)*.*s");
 
 type TestContext = TestConvex<typeof schema>;
 
