@@ -200,7 +200,7 @@ export function ManagementDashboard() {
     );
 }
 
-function StatCard({ title, count, bgClass }: { title: string; count: number; bgClass: string }) {
+export function StatCard({ title, count, bgClass }: { title: string; count: number; bgClass: string }) {
     return (
         <div className={`p-4 border-2 border-border rounded-lg shadow-retro flex flex-col justify-between ${bgClass}`}>
             <h3 className="text-sm font-bold text-slate-600 mb-2">{title}</h3>
@@ -209,7 +209,7 @@ function StatCard({ title, count, bgClass }: { title: string; count: number; bgC
     );
 }
 
-function FilterCheckbox({ label, icon }: { label: string; icon: React.ReactNode }) {
+export function FilterCheckbox({ label, icon }: { label: string; icon: React.ReactNode }) {
     return (
         <label className="flex items-center gap-3 cursor-pointer group">
             <div className="w-5 h-5 border-2 border-border rounded-sm group-hover:bg-muted transition-colors" />
