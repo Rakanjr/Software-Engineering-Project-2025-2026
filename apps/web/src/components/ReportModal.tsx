@@ -6,8 +6,10 @@ import {
 	type category_type,
 } from "@urban-fix/config";
 import { useMutation } from "convex/react";
-import { useState } from "react";
+import { Mic, MicOff } from "lucide-react";
+import { cacheSignal, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useSpeechToText } from "@/hooks/useSpeechToText";
 import { CategorySelector } from "./createReport/CategorySelector";
 import { LocationField } from "./createReport/LocationField";
 import { PhotoUpload } from "./createReport/PhotoUpload";
@@ -31,6 +33,9 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 	const [step, setStep] = useState<1 | 2>(1);
 	const [isClosing, setIsClosing] = useState(false);
 
+	const titleVoice = useSpeechToText();
+	const descriptionVoice = useSpeechToText();
+
 	const generateUploadUrl = useMutation(api.uploadFiles.generateUploadUrl);
 	const createReport = useMutation(api.reports.createReport);
 
@@ -49,7 +54,26 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 	const selectedCategory = watch("category");
 	const selectedPhoto = watch("photo");
 
+	useEffect(() => {
+		if (titleVoice.transcript) {
+			setValue("title", titleVoice.transcript);
+		}
+	}, [titleVoice.transcript, setValue]);
+
+	useEffect(() => {
+		if (descriptionVoice.transcript) {
+			setValue("description", descriptionVoice.transcript);
+		}
+	}, [descriptionVoice.transcript, setValue]);
+
+	useEffect(() => {
+		titleVoice.stopListening();
+		descriptionVoice.stopListening();
+	}, [step]);
+
 	const handleClose = () => {
+		titleVoice.stopListening();
+		descriptionVoice.stopListening();
 		setIsClosing(true);
 		setTimeout(() => {
 			setIsClosing(false);
@@ -152,16 +176,39 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 									error={errors.category?.message}
 								/>
 
-								<div className="space-y-2">
-									<label
-										htmlFor="title"
-										className="text-sm font-bold uppercase tracking-wider"
-									>
-										Issue Title <span className="text-destructive">*</span>
-									</label>
+								<div className="space-y-1">
+									<div className="flex justify-between items-center">
+										<label
+											htmlFor="title"
+											className="text-sm font-bold uppercase tracking-wider"
+										>
+											Issue Title <span className="text-destructive">*</span>
+										</label>
+										<button
+											type="button"
+											onClick={() =>
+												titleVoice.isListening
+													? titleVoice.stopListening()
+													: titleVoice.startListening()
+											}
+											className="p-1 rounded-md border-2 border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-border"
+										>
+											{titleVoice.isListening ? (
+												<Mic size={20} />
+											) : (
+												<MicOff size={20} />
+											)}
+										</button>
+									</div>
 									<input
 										id="title"
 										{...register("title", { required: "Title is required" })}
+										value={watch("title")}
+										onChange={(e) =>
+											setValue("title", e.target.value, {
+												shouldValidate: true,
+											})
+										}
 										className="w-full p-3 rounded-md border-2 border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-border"
 										placeholder="E.g., Pothole on Main St"
 										disabled={isSubmitting}
@@ -179,20 +226,43 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 
 						{step === 2 && (
 							<div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
-								<div className="space-y-2">
-									<label
-										htmlFor="description"
-										className="text-sm font-bold uppercase tracking-wider"
-									>
-										Description of the issue{" "}
-										<span className="text-destructive">*</span>
-									</label>
+								<div className="space-y-1">
+									<div className="flex justify-between items-center">
+										<label
+											htmlFor="description"
+											className="text-sm font-bold uppercase tracking-wider"
+										>
+											Description of the issue{" "}
+											<span className="text-destructive">*</span>
+										</label>
+										<button
+											type="button"
+											onClick={() =>
+												descriptionVoice.isListening
+													? descriptionVoice.stopListening()
+													: descriptionVoice.startListening()
+											}
+											className="p-1 rounded-md border-2 border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-border"
+										>
+											{descriptionVoice.isListening ? (
+												<Mic size={20} />
+											) : (
+												<MicOff size={20} />
+											)}
+										</button>
+									</div>
 									<textarea
 										id="description"
 										rows={5}
 										{...register("description", {
 											required: "Description is required",
 										})}
+										value={watch("description")}
+										onChange={(e) =>
+											setValue("description", e.target.value, {
+												shouldValidate: true,
+											})
+										}
 										className="w-full p-3 rounded-md border-2 border-border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-ring"
 										placeholder="Please provide details about the issue..."
 										disabled={isSubmitting}
