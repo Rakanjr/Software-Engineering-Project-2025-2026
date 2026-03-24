@@ -11,6 +11,9 @@ import { api } from "@urban-fix/backend/convex/_generated/api";
 
 export function ViewContainer() {
 	const [activeView, setActiveView] = useState<"map" | "list">("map");
+	const [accessibility, setAccessibility] = useState<
+		"standard" | "colourblind"
+	>("standard");
 	const mapState = useMapState();
 
 	const [isModalOpen, setIsModalOpen] = useState(false);
@@ -50,11 +53,17 @@ export function ViewContainer() {
 				activeView={activeView}
 				onViewChange={setActiveView}
 				onOpenNotificationReport={handleOpenNotificationReport}
+				accessibility={accessibility}
+				setAccessibility={setAccessibility}
 			/>
 
 			<main className="flex-1 bg-background">
 				{activeView === "map" ? (
-					<MapView onOpenReportModal={handleOpenModal} mapState={mapState} />
+					<MapView
+						onOpenReportModal={handleOpenModal}
+						mapState={mapState}
+						accessibility={accessibility}
+					/>
 				) : (
 					<ListView
 						currentCoords={mapState.currentCoords}

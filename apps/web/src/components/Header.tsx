@@ -15,6 +15,8 @@ import ViewSelectorButton from "./ui/ViewSelectorButton";
 interface HeaderProps {
 	activeView: "map" | "list";
 	onViewChange: (view: "map" | "list") => void;
+	accessibility: "standard" | "colourblind";
+	setAccessibility: (layer: "standard" | "colourblind") => void;
 	onOpenNotificationReport: (reportId: Id<"reports">) => void;
 }
 
@@ -22,6 +24,8 @@ export function Header({
 	activeView,
 	onViewChange,
 	onOpenNotificationReport,
+	accessibility,
+	setAccessibility,
 }: HeaderProps) {
 	const notificationsQuery = useQuery(api.notifications.getMyNotifications);
 	const markAsRead = useMutation(api.notifications.markAsRead);
@@ -153,7 +157,10 @@ export function Header({
 				</div>
 
 				<ViewSelectorButton />
-				<AccountButton />
+				<AccountButton
+					accessibility={accessibility}
+					setAccessibility={setAccessibility}
+				/>
 			</div>
 		</header>
 	);
