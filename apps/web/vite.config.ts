@@ -14,4 +14,7 @@ export default defineConfig({
 	server: {
 		port: 3001,
 	},
+	test: {
+		include: ['tests.front/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+	},
 });
