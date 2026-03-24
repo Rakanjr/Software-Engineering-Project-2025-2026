@@ -2,7 +2,7 @@ import React from "react";
 
 // ! object that drops down when drop down button pressed 
 
-type DropDownItem = { // ! this allows the dropdown to also show an icon not just text
+type DropDownItem = {
     label: string;
     icon?: React.ReactNode;
     danger?: boolean;
@@ -12,6 +12,8 @@ type DropDownItem = { // ! this allows the dropdown to also show an icon not jus
 type DropDownProps = {
     data?: DropDownItem[];
     onSelect?: (item: DropDownItem) => void;
+    className?: string;
+    itemClassName?: string;
 };
 
 const itemStyle =
@@ -19,8 +21,8 @@ const itemStyle =
 
 // ! https://medium.com/@alexandprivate/a-button-dropdown-in-react-and-not-3fc16525da62 - code help for dropdown
 
-const DropDown = ({ data = [], onSelect }: DropDownProps) => (
-    <div className="shadow-xl h-auto w-56 absolute right-0 mt-2 bg-popover text-popover-foreground z-50 border-2 border-border rounded-md p-1">
+const DropDown = ({ data = [], onSelect, className = "", itemClassName = "" }: DropDownProps) => (
+    <div className={`shadow-xl h-auto w-56 absolute right-0 mt-2 bg-popover text-popover-foreground z-50 border-2 border-border rounded-md p-1 ${className}`}>
         <ul className="text-left">
             {data.map((item, i) => (
                 <React.Fragment key={i}>
@@ -30,7 +32,7 @@ const DropDown = ({ data = [], onSelect }: DropDownProps) => (
                 )}
 
                 <li 
-                    className={`${itemStyle} ${item.danger ? "text-red-500" : ""}`}
+                    className={`${itemStyle} ${item.danger ? "text-red-500" : ""} ${itemClassName}`}
                     onClick={() => onSelect?.(item)}
                 >
                     {item.icon &&  (
