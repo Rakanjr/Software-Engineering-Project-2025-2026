@@ -66,7 +66,14 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 		}
 	}, [descriptionVoice.transcript, setValue]);
 
+	useEffect(() => {
+		titleVoice.stopListening();
+		descriptionVoice.stopListening();
+	}, [step]);
+
 	const handleClose = () => {
+		titleVoice.stopListening();
+		descriptionVoice.stopListening();
 		setIsClosing(true);
 		setTimeout(() => {
 			setIsClosing(false);
@@ -169,14 +176,14 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 									error={errors.category?.message}
 								/>
 
-								<div className="space-y-2">
-									<label
-										htmlFor="title"
-										className="text-sm font-bold uppercase tracking-wider"
-									>
-										Issue Title <span className="text-destructive">*</span>
-									</label>
-									<div className="grid grid-cols-[auto_1fr] gap-1">
+								<div className="space-y-1">
+									<div className="flex justify-between items-center">
+										<label
+											htmlFor="title"
+											className="text-sm font-bold uppercase tracking-wider"
+										>
+											Issue Title <span className="text-destructive">*</span>
+										</label>
 										<button
 											type="button"
 											onClick={() =>
@@ -184,20 +191,28 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 													? titleVoice.stopListening()
 													: titleVoice.startListening()
 											}
-											className="p-3 rounded-md border-2 border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-border"
-											>
-											{titleVoice.isListening ? <Mic /> : <MicOff />}
+											className="p-1 rounded-md border-2 border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-border"
+										>
+											{titleVoice.isListening ? (
+												<Mic size={20} />
+											) : (
+												<MicOff size={20} />
+											)}
 										</button>
-										<input
-											id="title"
-											{...register("title", { required: "Title is required" })}
-											value={watch("title")}
-											onChange={(e) => setValue("title", e.target.value, { shouldValidate: true })}
-											className="w-full p-3 rounded-md border-2 border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-border"
-											placeholder="E.g., Pothole on Main St"
-											disabled={isSubmitting}
-										/>
 									</div>
+									<input
+										id="title"
+										{...register("title", { required: "Title is required" })}
+										value={watch("title")}
+										onChange={(e) =>
+											setValue("title", e.target.value, {
+												shouldValidate: true,
+											})
+										}
+										className="w-full p-3 rounded-md border-2 border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-border"
+										placeholder="E.g., Pothole on Main St"
+										disabled={isSubmitting}
+									/>
 									{errors.title && (
 										<p className="text-xs text-destructive font-bold">
 											{errors.title.message}
@@ -228,8 +243,12 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 													: descriptionVoice.startListening()
 											}
 											className="p-1 rounded-md border-2 border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-border"
-											>
-											{descriptionVoice.isListening ? <Mic size={20}/> : <MicOff size={20}/>}
+										>
+											{descriptionVoice.isListening ? (
+												<Mic size={20} />
+											) : (
+												<MicOff size={20} />
+											)}
 										</button>
 									</div>
 									<textarea
@@ -239,7 +258,11 @@ export function ReportModal({ coords, isLoading, onClose }: ReportModalProps) {
 											required: "Description is required",
 										})}
 										value={watch("description")}
-										onChange={(e) => setValue("description", e.target.value, { shouldValidate: true })}
+										onChange={(e) =>
+											setValue("description", e.target.value, {
+												shouldValidate: true,
+											})
+										}
 										className="w-full p-3 rounded-md border-2 border-border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-ring"
 										placeholder="Please provide details about the issue..."
 										disabled={isSubmitting}
