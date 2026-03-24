@@ -2,8 +2,8 @@
 
 import { useClerk } from "@clerk/clerk-react";
 import {
-	Eye, 
-	EyeOff, 
+	Eye,
+	EyeOff,
 	Moon,
 	Sun,
 	User,
@@ -21,37 +21,45 @@ interface AccountButtonProps {
   setAccessibility: (layer: "standard" | "colourblind") => void;
 }
 
-const AccountButton = ({ accessibility, setAccessibility }: AccountButtonProps) => {
-  const { theme, setTheme } = useTheme();
-  const { signOut } = useClerk();
-  const [open, setOpen] = useState(false);
+const AccountButton = ({
+	accessibility,
+	setAccessibility,
+}: AccountButtonProps) => {
+	const { theme, setTheme } = useTheme();
+	const { signOut } = useClerk();
+	const [open, setOpen] = useState(false);
 
-  const items = [
-    {label: "My Account"},
-    theme === "dark"
-      ? {
-          label: "Light Mode",
-          icon: <Sun size={20} />,
-          dividerAbove: true,
-        }
-      : {
-          label: "Dark Mode",
-          icon: <Moon size={20} />,
-          dividerAbove: true,
-        },
-    accessibility === "colourblind"
-      ? {
-        label: "Standard Map",
-        icon: <EyeOff size={20} />,
-        }
-      : {
-        label: "Colour-Blind Map",
-        icon: <Eye size={20} />,
-        },
-    { label: "Settings", icon: <Settings size={20} /> },
-    { label: "Help & Support", icon: <Question size={20} /> },
-    { label: "Logout", icon: <LogOut size={20} />, danger: true, dividerAbove: true},
-  ];
+	const items = [
+		{ label: "My Account" },
+		theme === "dark"
+			? {
+					label: "Light Mode",
+					icon: <Sun size={20} />,
+					dividerAbove: true,
+				}
+			: {
+					label: "Dark Mode",
+					icon: <Moon size={20} />,
+					dividerAbove: true,
+				},
+		accessibility === "colourblind"
+			? {
+					label: "Standard Map",
+					icon: <EyeOff size={20} />,
+				}
+			: {
+					label: "Colour-Blind Map",
+					icon: <Eye size={20} />,
+				},
+		{ label: "Settings", icon: <Settings size={20} /> },
+		{ label: "Help & Support", icon: <Question size={20} /> },
+		{
+			label: "Logout",
+			icon: <LogOut size={20} />,
+			danger: true,
+			dividerAbove: true,
+		},
+	];
 
 	return (
 		<div className="relative">
@@ -69,10 +77,12 @@ const AccountButton = ({ accessibility, setAccessibility }: AccountButtonProps) 
 						switch (item.label) {
 							case "Light Mode":
 								setTheme("light");
+								setAccessibility("standard");
 								break;
 
 							case "Dark Mode":
 								setTheme("dark");
+								setAccessibility("standard");
 								break;
 
 							case "Standard Map":

@@ -25,7 +25,7 @@ export function Header({
 	onViewChange,
 	onOpenNotificationReport,
 	accessibility,
-	setAccessibility
+	setAccessibility,
 }: HeaderProps) {
 	const notificationsQuery = useQuery(api.notifications.getMyNotifications);
 	const markAsRead = useMutation(api.notifications.markAsRead);
@@ -156,9 +156,11 @@ export function Header({
 					)}
 				</div>
 
-				<ViewSelectorButton/>
-				<AccountButton accessibility={accessibility} setAccessibility={setAccessibility} />
-
+				<ViewSelectorButton />
+				<AccountButton
+					accessibility={accessibility}
+					setAccessibility={setAccessibility}
+				/>
 			</div>
 		</header>
 	);
