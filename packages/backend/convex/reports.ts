@@ -184,9 +184,12 @@ export const getPaginatedReportsForListView = query({
 		userLat: v.optional(v.number()),
 		userLng: v.optional(v.number()),
 		cursor: v.optional(v.number()),
-		status: v.optional(v.union(...STATUS_TYPES.map((s) => v.literal(s)))),
+		statuses: v.optional(
+			v.array(v.union(...STATUS_TYPES.map((s) => v.literal(s)))),
+		),
 		category: v.optional(v.union(...CATEGORY_TYPES.map((c) => v.literal(c)))),
 		searchQuery: v.optional(v.string()),
+		sortOrder: v.optional(v.union(v.literal("latest"), v.literal("oldest"))),
 	},
 	handler: async (ctx, args) => {
 		const identity = await ctx.auth.getUserIdentity();
@@ -258,7 +261,14 @@ export const getPaginatedReportsForListView = query({
 
 					const filteredLocalReports = [];
 					for (const report of localReports) {
-						if (args.status && report.status !== args.status) continue;
+						if (
+							args.statuses &&
+							args.statuses.length > 0 &&
+							!args.statuses.includes(report.status)
+						) {
+							continue;
+						}
+
 						if (args.category && report.category !== args.category) continue;
 
 						if (args.searchQuery) {
@@ -288,6 +298,13 @@ export const getPaginatedReportsForListView = query({
 				reportsWithLocations.push(...locationReports);
 			}
 		}
+
+		reportsWithLocations.sort((a, b) => {
+			if (args.sortOrder === "oldest") {
+				return a._creationTime - b._creationTime;
+			}
+			return b._creationTime - a._creationTime;
+		});
 
 		const page = reportsWithLocations.slice(currentOffset, targetLimit);
 
@@ -372,27 +389,33 @@ export const toggleUpvote = mutation({
 });
 
 export const getManagerStats = query({
-    args: {},
-    handler: async (ctx) => {
-        const allReports = await ctx.db.query("reports").collect();
+	args: {},
+	handler: async (ctx) => {
+		const allReports = await ctx.db.query("reports").collect();
 
-        const total = allReports.length;
-        
-        const reported = allReports.filter((r) => r.status === "Reported" || !r.status).length;
-        const inProgress = allReports.filter((r) => r.status === "In Progress").length;
-        const resolved = allReports.filter((r) => r.status === "Resolved").length;
-        
+		const total = allReports.length;
+
+		const reported = allReports.filter(
+			(r) => r.status === "Reported" || !r.status,
+		).length;
+		const inProgress = allReports.filter(
+			(r) => r.status === "In Progress",
+		).length;
+		const resolved = allReports.filter((r) => r.status === "Resolved").length;
+
 		//change to accessibility when it is implemented
-        const accessibility = allReports.filter((r) => r.category === "Infrastructure").length;
+		const accessibility = allReports.filter(
+			(r) => r.category === "Infrastructure",
+		).length;
 
-        return {
-            total,
-            reported,
-            inProgress,
-            resolved,
-            accessibility
-        };
-    },
+		return {
+			total,
+			reported,
+			inProgress,
+			resolved,
+			accessibility,
+		};
+	},
 });
 
 export const getReportById = query({
