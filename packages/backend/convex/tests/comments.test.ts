@@ -89,8 +89,15 @@ describe("comments", () => {
       );
 
       const createdAt = Date.now();
+      // ! test failing as it requires an authorised client
 
-      await t.mutation(api.comments.createComments, {
+      const user = t.withIdentity({
+        subject: "clerk-1",
+        name: "Test User 1",
+        email: "test1@example.com"
+      })
+
+      await user.mutation(api.comments.createComments, {
         reportId,
         parentId: undefined,
         text: "This is a main comment",
@@ -135,7 +142,14 @@ describe("comments", () => {
         });
       });
 
-      await t.mutation(api.comments.createComments, {
+      // ! same issue as above
+      const user = t.withIdentity({
+        subject: "clerk-2",
+        name: "Test User 2",
+        email: "test2@exampl.com"
+      });
+
+      await user.mutation(api.comments.createComments, {
         reportId,
         parentId,
         text: "Reply comment",
