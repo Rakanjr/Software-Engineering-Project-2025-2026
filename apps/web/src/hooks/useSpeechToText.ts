@@ -39,10 +39,14 @@ export function useSpeechToText() {
 		setIsListening(false);
 	};
 
+	// unit test helper
+	const __simulateTranscript = (text: string) => setTranscript(text);
+
 	return {
 		transcript,
 		isListening,
 		startListening,
 		stopListening,
+		__simulateTranscript,
 	};
 }

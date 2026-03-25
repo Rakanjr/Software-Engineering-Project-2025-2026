@@ -40,7 +40,9 @@ const fakeMapState = {
 
 function renderTestComponent() {
 	function TestComponent() {
-		const [accessibility, setAccessibility] = useState<"standard" | "colourblind">("standard");
+		const [accessibility, setAccessibility] = useState<
+			"standard" | "colourblind"
+		>("standard");
 
 		return (
 			<>
