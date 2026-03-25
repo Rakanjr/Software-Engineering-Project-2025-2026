@@ -103,17 +103,28 @@ export function ReportDetailsModal({
 						<div className="flex items-center gap-3">
 							<button
 								type="button"
+								disabled={isManagement}
 								onClick={(e) => {
 									e.stopPropagation();
-									toggleUpvote({ reportId: activeReport._id as Id<"reports"> });
+									if (!isManagement) {
+										toggleUpvote({
+											reportId: activeReport._id as Id<"reports">,
+										});
+									}
 								}}
-								className={`flex items-center justify-center gap-2 border-2 border-border rounded-md px-4 py-2 transition-all hover:-translate-y-1 hover:shadow-retro-big cursor-pointer group ${
-									hasUpvoted
+								className={`flex items-center justify-center gap-2 border-2 border-border rounded-md px-4 py-2 transition-all group ${
+									isManagement
+										? "opacity-60 cursor-default bg-background"
+										: "hover:-translate-y-1 hover:shadow-retro-big cursor-pointer"
+								} ${
+									hasUpvoted && !isManagement
 										? "bg-primary text-primary-foreground shadow-retro"
 										: "bg-background text-foreground hover:bg-accent"
 								}`}
 							>
-								<ArrowUp className="w-5 h-5 transition-transform group-hover:-translate-y-0.5" />
+								<ArrowUp
+									className={`w-5 h-5 ${!isManagement ? "transition-transform group-hover:-translate-y-0.5" : ""}`}
+								/>
 								<span className="font-bold">
 									{activeReport.upvote_count || 0}
 								</span>

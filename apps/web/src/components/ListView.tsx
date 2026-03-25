@@ -364,18 +364,25 @@ function ReportCard({
 
 			<button
 				type="button"
+				disabled={isManagerView}
 				onClick={(e) => {
 					e.stopPropagation();
-					toggleUpvote({ reportId: report._id as Id<"reports"> });
+					if (!isManagerView) {
+						toggleUpvote({ reportId: report._id as Id<"reports"> });
+					}
 				}}
-				className={`flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 transition-all group ${"hover:-translate-y-1 hover:shadow-retro-big cursor-pointer"} ${
-					report.hasUpvoted
+				className={`flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 transition-all group ${
+					isManagerView
+						? "opacity-60 cursor-default bg-background"
+						: "hover:-translate-y-1 hover:shadow-retro-big cursor-pointer"
+				} ${
+					report.hasUpvoted && !isManagerView
 						? "bg-primary text-primary-foreground shadow-retro hover:bg-primary/90"
 						: "bg-background text-foreground hover:bg-accent"
 				}`}
 			>
 				<ArrowUp
-					className={`w-5 h-5 transition-transform group-hover:-translate-y-2`}
+					className={`w-5 h-5 ${!isManagerView ? "transition-transform group-hover:-translate-y-2" : ""}`}
 				/>
 				<span className="font-bold text-lg">{report.upvote_count || 0}</span>
 			</button>
