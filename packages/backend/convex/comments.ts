@@ -35,7 +35,11 @@ export const createComments = mutation({
 
 		if (args.parentId) {
 			const parentComment = await ctx.db.get(args.parentId);
-			if (parentComment && parentComment.userId && parentComment.userId !== user._id) {
+			if (
+				parentComment &&
+				parentComment.userId &&
+				parentComment.userId !== user._id
+			) {
 				await ctx.db.insert("notifications", {
 					report_id: args.reportId,
 					user_id: parentComment.userId,
