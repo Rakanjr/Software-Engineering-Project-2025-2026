@@ -184,9 +184,7 @@ export const getPaginatedReportsForListView = query({
 		userLat: v.optional(v.number()),
 		userLng: v.optional(v.number()),
 		cursor: v.optional(v.number()),
-		statuses: v.optional(
-			v.array(v.union(...STATUS_TYPES.map((s) => v.literal(s)))),
-		),
+		status: v.optional(v.union(...STATUS_TYPES.map((s) => v.literal(s)))),
 		category: v.optional(v.union(...CATEGORY_TYPES.map((c) => v.literal(c)))),
 		searchQuery: v.optional(v.string()),
 		sortOrder: v.optional(v.union(v.literal("latest"), v.literal("oldest"))),
@@ -261,14 +259,7 @@ export const getPaginatedReportsForListView = query({
 
 					const filteredLocalReports = [];
 					for (const report of localReports) {
-						if (
-							args.statuses &&
-							args.statuses.length > 0 &&
-							!args.statuses.includes(report.status)
-						) {
-							continue;
-						}
-
+						if (args.status && report.status !== args.status) continue;
 						if (args.category && report.category !== args.category) continue;
 
 						if (args.searchQuery) {
