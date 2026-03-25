@@ -44,6 +44,11 @@ Manager Account:
 NotJamieRushRandom@gmail.com
 NotJamieRush
 
+You also can switch roles in 
+http://localhost:3001/myAccount
+or by hitting the user profile picture top right corner -> My Account -> Role:
+(this is for pure testing purposes and wont be in an actual production app)
+
 ## Project Structure
 
 ```
@@ -55,6 +60,10 @@ urban-fix/
 │   │   ├── convex/    # Convex functions and schema
 │   │   └── .env.local # Convex environment variables
 ```
+
+## External Providers
+
+See EXTERNAL_PROVIDERS.md for more info on that
 
 ## Available Scripts
 
