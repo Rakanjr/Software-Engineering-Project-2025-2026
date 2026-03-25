@@ -1,6 +1,8 @@
 # urban-fix
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, TanStack Router, Convex, and more.
+## how this project is set up
+
+This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that creates template starters for different tool choices. For this project, the choices were  React, TanStack Router, Convex, and Clerk.
 
 ## Features
 
@@ -12,15 +14,20 @@ This project was created with [Better-T-Stack](https://github.com/AmanVarshney01
 - **Authentication** - Clerk
 - **Turborepo** - Optimized monorepo build system
 
+## System Requirement
+
+Node v24.14.0 (the latest lts version)
+pnpm (we're using v10.17.0)
+
 ## Getting Started
 
-First, install the dependencies:
+First, install the dependencies by running the following command in the root directory of the project (BinaryBunch/)
 
 ```bash
 pnpm install
 ```
 
-And to run the development server:
+Then to run both apps (backend sync and frontend) run the following command in the root directory of the project (BinaryBunch/)
 
 ```bash
 pnpm run dev
@@ -28,6 +35,14 @@ pnpm run dev
 
 Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
 Your app will connect to the Convex cloud backend automatically.
+
+User Account:
+JamieRushRandom@gmail.com
+JamieRush
+
+Manager Account:
+NotJamieRushRandom@gmail.com
+NotJamieRush
 
 ## Project Structure
 

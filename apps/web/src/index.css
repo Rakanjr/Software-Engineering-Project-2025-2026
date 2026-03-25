@@ -39,6 +39,8 @@
 	--sidebar-ring: oklch(0.70 0.02 95);
 	--retro-shadow-color: var(--border);
 	--destructive-foreground: oklch(0.98 0.005 95);
+	--accessible-marker: oklch(0.98 0.06 106);
+	--accessible-marker-accent: oklch(1.03 0.11 106);
 }
 
 .dark {
