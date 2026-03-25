@@ -1,6 +1,7 @@
 // ! Remove clutter from hearder.tsx
 
 import { useClerk } from "@clerk/clerk-react";
+import { useNavigate } from "@tanstack/react-router";
 import {
 	Eye,
 	EyeOff,
@@ -27,6 +28,7 @@ const AccountButton = ({
 }: AccountButtonProps) => {
 	const { theme, setTheme } = useTheme();
 	const { signOut } = useClerk();
+	const navigate = useNavigate();
 	const [open, setOpen] = useState(false);
 
 	const items = [
@@ -75,6 +77,10 @@ const AccountButton = ({
 					data={items}
 					onSelect={async (item) => {
 						switch (item.label) {
+							case "My Account":
+								navigate({ to: "/myAccount" });
+								break;
+
 							case "Light Mode":
 								setTheme("light");
 								setAccessibility("standard");

@@ -187,6 +187,7 @@ export const getPaginatedReportsForListView = query({
 		status: v.optional(v.union(...STATUS_TYPES.map((s) => v.literal(s)))),
 		category: v.optional(v.union(...CATEGORY_TYPES.map((c) => v.literal(c)))),
 		searchQuery: v.optional(v.string()),
+		sortOrder: v.optional(v.union(v.literal("latest"), v.literal("oldest"))),
 	},
 	handler: async (ctx, args) => {
 		const identity = await ctx.auth.getUserIdentity();
@@ -289,6 +290,13 @@ export const getPaginatedReportsForListView = query({
 			}
 		}
 
+		reportsWithLocations.sort((a, b) => {
+			if (args.sortOrder === "oldest") {
+				return a._creationTime - b._creationTime;
+			}
+			return b._creationTime - a._creationTime;
+		});
+
 		const page = reportsWithLocations.slice(currentOffset, targetLimit);
 
 		const pageWithUpvotes: ReportDetailsType[] = await Promise.all(
@@ -372,27 +380,33 @@ export const toggleUpvote = mutation({
 });
 
 export const getManagerStats = query({
-    args: {},
-    handler: async (ctx) => {
-        const allReports = await ctx.db.query("reports").collect();
+	args: {},
+	handler: async (ctx) => {
+		const allReports = await ctx.db.query("reports").collect();
 
-        const total = allReports.length;
-        
-        const reported = allReports.filter((r) => r.status === "Reported" || !r.status).length;
-        const inProgress = allReports.filter((r) => r.status === "In Progress").length;
-        const resolved = allReports.filter((r) => r.status === "Resolved").length;
-        
+		const total = allReports.length;
+
+		const reported = allReports.filter(
+			(r) => r.status === "Reported" || !r.status,
+		).length;
+		const inProgress = allReports.filter(
+			(r) => r.status === "In Progress",
+		).length;
+		const resolved = allReports.filter((r) => r.status === "Resolved").length;
+
 		//change to accessibility when it is implemented
-        const accessibility = allReports.filter((r) => r.category === "Infrastructure").length;
+		const accessibility = allReports.filter(
+			(r) => r.category === "Infrastructure",
+		).length;
 
-        return {
-            total,
-            reported,
-            inProgress,
-            resolved,
-            accessibility
-        };
-    },
+		return {
+			total,
+			reported,
+			inProgress,
+			resolved,
+			accessibility,
+		};
+	},
 });
 
 export const getReportById = query({
