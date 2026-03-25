@@ -53,6 +53,14 @@ http://localhost:3001/myAccount
 or by hitting the user profile picture top right corner -> My Account -> Role:
 (this is for pure testing purposes and wont be in an actual production app)
 
+## Tests
+
+To run the unit tests, type the following:
+
+```bash
+pnpm run test
+```
+
 ## Project Structure
 
 ```
@@ -65,10 +73,6 @@ urban-fix/
 │   │   └── .env.local # Convex environment variables
 ```
 
-## External Providers
-
-See EXTERNAL_PROVIDERS.md for more info on that
-
 ## Available Scripts
 
 - `pnpm run dev`: Start all applications in development mode
@@ -76,3 +80,4 @@ See EXTERNAL_PROVIDERS.md for more info on that
 - `pnpm run dev:web`: Start only the web application
 - `pnpm run dev:setup`: Setup and configure your Convex project
 - `pnpm run check-types`: Check TypeScript types across all apps
+- `pnpm run test`: To run the unit tests
