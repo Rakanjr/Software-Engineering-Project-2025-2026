@@ -44,6 +44,14 @@ Manager Account:
 NotJamieRushRandom@gmail.com
 NotJamieRush
 
+## Tests
+
+To run the unit tests, type the following:
+
+```bash
+pnpm run test
+```
+
 ## Project Structure
 
 ```
@@ -63,3 +71,4 @@ urban-fix/
 - `pnpm run dev:web`: Start only the web application
 - `pnpm run dev:setup`: Setup and configure your Convex project
 - `pnpm run check-types`: Check TypeScript types across all apps
+- `pnpm run test`: To run the unit tests
