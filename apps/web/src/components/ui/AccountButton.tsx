@@ -5,21 +5,21 @@ import { useNavigate } from "@tanstack/react-router";
 import {
 	Eye,
 	EyeOff,
+	LogOut,
 	Moon,
+	MessageCircleQuestion as Question,
+	Settings,
 	Sun,
 	User,
-	Settings,
-	MessageCircleQuestion as Question,
-	LogOut,
 } from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "../theme-provider";
-import { RetroIconButton } from "./RetroIconButton";
 import DropDown from "./dropdown";
+import { RetroIconButton } from "./RetroIconButton";
 
 interface AccountButtonProps {
-  accessibility: "standard" | "colourblind";
-  setAccessibility: (layer: "standard" | "colourblind") => void;
+	accessibility: "standard" | "colourblind";
+	setAccessibility: (layer: "standard" | "colourblind") => void;
 }
 
 const AccountButton = ({

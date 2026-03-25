@@ -25,6 +25,10 @@ import ViewSelectorButton from "./ui/ViewSelectorButton";
 
 export function ManagementDashboard() {
 	const [activeView, setActiveView] = useState<"map" | "list">("list");
+	const [accessibility, setAccessibility] = useState<
+		"standard" | "colourblind"
+	>("standard");
+
 	const mapState = useMapState();
 	const stats = useQuery(api.reports.getManagerStats);
 
@@ -44,7 +48,6 @@ export function ManagementDashboard() {
 				notificationId: notification.id as Id<"notifications">,
 			});
 			setShowNotifications(false);
-			console.log("Notification clicked:", notification.reportId);
 		} catch (error) {
 			console.error("Failed to mark notification as read", error);
 		}
@@ -130,7 +133,6 @@ export function ManagementDashboard() {
 						</button>
 					</div>
 
-					{/* NEW: Notifications, View Selector, and Account Button */}
 					<div ref={notificationsRef} className="relative">
 						<button
 							onClick={() => setShowNotifications((prev) => !prev)}
@@ -156,7 +158,10 @@ export function ManagementDashboard() {
 					</div>
 
 					<ViewSelectorButton />
-					<AccountButton />
+					<AccountButton
+						accessibility={accessibility}
+						setAccessibility={setAccessibility}
+					/>
 				</div>
 			</header>
 
@@ -246,6 +251,7 @@ export function ManagementDashboard() {
 								mapState={mapState}
 								onOpenReportModal={() => {}}
 								isManagerView={true}
+								accessibility={accessibility}
 							/>
 						</div>
 					)}

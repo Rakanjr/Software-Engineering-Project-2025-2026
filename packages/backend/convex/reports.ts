@@ -9,6 +9,7 @@ import {
 	PAGE_SIZE,
 	type ReportDetailsType,
 	STATUS_TYPES,
+	type status_type,
 } from "@urban-fix/config";
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
@@ -143,7 +144,7 @@ export const getNearbyReports = query({
 						photo_url: loc.photo_url,
 						distanceMeters: loc.distanceMeters,
 						reporterName: reporter?.givenName,
-						isOwnedByCurrentUser: !!currentUser
+						isOwnedByCurrentUser: currentUser
 							? report.user_id === currentUser._id
 							: false,
 					});
@@ -379,6 +380,53 @@ export const toggleUpvote = mutation({
 	},
 });
 
+export const updateReportStatus = mutation({
+	args: {
+		reportId: v.id("reports"),
+		status: v.string(),
+	},
+	handler: async (ctx, args) => {
+		const identity = await ctx.auth.getUserIdentity();
+		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
+
+		const user = await ctx.db
+			.query("users")
+			.withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+			.unique();
+
+		if (!user) throw new Error(ERRORS.USER_NOT_FOUND);
+
+		// Check if user is a manager
+		if (user.role !== "manager") {
+			throw new ConvexError({ code: ERRORS.UNAUTHORIZED });
+		}
+
+		const report = await ctx.db.get(args.reportId);
+		if (!report) throw new Error(ERRORS.REPORT_NOT_FOUND);
+
+		const normalizedStatus = args.status;
+		if (!STATUS_TYPES.includes(normalizedStatus as status_type)) {
+			throw new ConvexError({ code: ERRORS.INVALID_ARGUMENT });
+		}
+
+		await ctx.db.patch(args.reportId, {
+			status: normalizedStatus as (typeof STATUS_TYPES)[number],
+			updated_at: Date.now(),
+		});
+
+		// Create notification for status update
+		await ctx.db.insert("notifications", {
+			report_id: args.reportId,
+			user_id: report.user_id,
+			type: "STATUS_UPDATE",
+			title: `Report status updated to ${args.status}`,
+			message: `Your report "${report.title}" status has been updated to ${args.status}`,
+		});
+
+		return args.status;
+	},
+});
+
 export const getManagerStats = query({
 	args: {},
 	handler: async (ctx) => {
@@ -387,12 +435,14 @@ export const getManagerStats = query({
 		const total = allReports.length;
 
 		const reported = allReports.filter(
-			(r) => r.status === "Reported" || !r.status,
+			(r) => r.status?.toLowerCase() === "reported" || !r.status,
 		).length;
 		const inProgress = allReports.filter(
-			(r) => r.status === "In Progress",
+			(r) => r.status?.toLowerCase() === "in progress",
 		).length;
-		const resolved = allReports.filter((r) => r.status === "Resolved").length;
+		const resolved = allReports.filter(
+			(r) => r.status?.toLowerCase() === "resolved",
+		).length;
 
 		//change to accessibility when it is implemented
 		const accessibility = allReports.filter(
@@ -411,9 +461,13 @@ export const getManagerStats = query({
 
 export const getReportById = query({
 	args: {
-		reportId: v.id("reports"),
+		reportId: v.optional(v.id("reports")),
 	},
 	handler: async (ctx, { reportId }) => {
+		if (reportId === undefined) {
+			return null;
+		}
+
 		const identity = await ctx.auth.getUserIdentity();
 		if (!identity) throw new Error(ERRORS.UNAUTHENTICATED);
 

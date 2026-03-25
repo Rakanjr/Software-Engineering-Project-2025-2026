@@ -44,6 +44,9 @@ export function ListView({
 	const [activeReportId, setActiveReportId] = useState<Id<"reports"> | null>(
 		null,
 	);
+	const [statusOverrides, setStatusOverrides] = useState<
+		Record<string, status_type>
+	>({});
 
 	const [sortOption, setSortOption] = useState<SortOption>("latest");
 	const [selectedStatuses, setSelectedStatuses] = useState<status_type[]>([]);
@@ -95,10 +98,26 @@ export function ListView({
 		userLng: pinnedCoords?.lng || currentCoords?.lng || undefined,
 	});
 
-	const reports = queryResult?.page ?? [];
+	// statusOverrides are kept until manually changed by manager (or refresh)
+	// debounce the search input to avoid spamming the database on every keystroke
+	useEffect(() => {
+		const handler = setTimeout(() => {
+			setDebouncedSearch(searchQuery);
+		}, 300);
+		return () => clearTimeout(handler);
+	}, [searchQuery]);
+
+	const reportsWithOverrides = useMemo(() => {
+		const reports = queryResult?.page ?? [];
+		return reports.map((report) =>
+			statusOverrides[report._id]
+				? { ...report, status: statusOverrides[report._id] }
+				: report,
+		);
+	}, [queryResult?.page, statusOverrides]);
 
 	const displayedReports = useMemo(() => {
-		let filtered = [...reports];
+		let filtered = [...reportsWithOverrides];
 
 		if (selectedStatuses.length > 0) {
 			filtered = filtered.filter((report) =>
@@ -114,10 +133,10 @@ export function ListView({
 		});
 
 		return filtered;
-	}, [reports, selectedStatuses, sortOption]);
+	}, [reportsWithOverrides, selectedStatuses, sortOption]);
 
 	const activeReport =
-		displayedReports.find((r) => r._id === activeReportId) || null;
+		reportsWithOverrides?.find((r) => r._id === activeReportId) || null;
 
 	return (
 		<div className="max-w-4xl mx-auto p-4 sm:p-6 w-full flex flex-col gap-6">
@@ -249,12 +268,10 @@ export function ListView({
 				{displayedReports.map((report) => (
 					<ReportCard
 						key={report._id}
-						report={report}
+						report={report as ReportDetailsType}
 						isManagerView={isManagerView}
 						onClick={() => {
-							if (!isManagerView) {
-								setActiveReportId(report._id as Id<"reports">);
-							}
+							setActiveReportId(report._id as Id<"reports">);
 						}}
 					/>
 				))}
@@ -263,6 +280,14 @@ export function ListView({
 			<ReportDetailsModal
 				activeReport={activeReport}
 				onClose={() => setActiveReportId(null)}
+				isManagement={isManagerView}
+				onStatusChange={(status) => {
+					if (!activeReport) return;
+					setStatusOverrides((prev) => ({
+						...prev,
+						[activeReport._id]: status as status_type,
+					}));
+				}}
 			/>
 		</div>
 	);
@@ -289,11 +314,7 @@ function ReportCard({
 	return (
 		<div
 			onClick={onClick}
-			className={`flex flex-col sm:flex-row gap-4 p-4 border-2 border-border bg-background rounded-md shadow-sm transition-all ${
-				!isManagerView
-					? "hover:-translate-y-1 hover:shadow-retro-big hover:bg-muted cursor-pointer"
-					: "cursor-default"
-			}`}
+			className={`flex flex-col sm:flex-row gap-4 p-4 border-2 border-border bg-background rounded-md shadow-sm transition-all hover:-translate-y-1 hover:shadow-retro-big hover:bg-muted cursor-pointer`}
 		>
 			<div className="w-full sm:w-32 h-32 bg-muted border-2 border-border rounded flex items-center justify-center shrink-0 overflow-hidden">
 				{report.photo_url ? (
@@ -334,36 +355,27 @@ function ReportCard({
 
 				<div className="mt-3">
 					<span className="px-3 py-1 border-2 border-border rounded-full text-xs font-bold uppercase bg-secondary text-secondary-foreground">
-						{report.status || "Reported"}
+						{(report.status || "reported").replace(/\b\w/g, (l) =>
+							l.toUpperCase(),
+						)}
 					</span>
 				</div>
 			</div>
 
 			<button
 				type="button"
-				disabled={isManagerView}
 				onClick={(e) => {
 					e.stopPropagation();
-					if (!isManagerView) {
-						toggleUpvote({ reportId: report._id as Id<"reports"> });
-					}
+					toggleUpvote({ reportId: report._id as Id<"reports"> });
 				}}
-				className={`flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 transition-all group ${
-					isManagerView
-						? "opacity-60 cursor-default bg-background"
-						: "hover:-translate-y-1 hover:shadow-retro-big cursor-pointer"
-				} ${
-					report.hasUpvoted && !isManagerView
+				className={`flex sm:flex-col items-center justify-center gap-1 border-2 border-border rounded-md px-4 py-2 sm:py-0 sm:w-16 transition-all group ${"hover:-translate-y-1 hover:shadow-retro-big cursor-pointer"} ${
+					report.hasUpvoted
 						? "bg-primary text-primary-foreground shadow-retro hover:bg-primary/90"
 						: "bg-background text-foreground hover:bg-accent"
 				}`}
 			>
 				<ArrowUp
-					className={`w-5 h-5 ${
-						!isManagerView
-							? "transition-transform group-hover:-translate-y-2"
-							: ""
-					}`}
+					className={`w-5 h-5 transition-transform group-hover:-translate-y-2`}
 				/>
 				<span className="font-bold text-lg">{report.upvote_count || 0}</span>
 			</button>

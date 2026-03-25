@@ -33,7 +33,7 @@ export function MapView({
 	onOpenReportModal,
 	mapState,
 	isManagerView,
-	accessibility
+	accessibility,
 }: MapViewProps) {
 	const { resolvedTheme } = useTheme();
 	const geoControlRef = useRef<maplibregl.GeolocateControl>(null);
@@ -113,7 +113,7 @@ export function MapView({
 				lng: e.lngLat.lng,
 			});
 		},
-		[setPinnedCoords],
+		[setPinnedCoords, isManagerView],
 	);
 
 	const handleCreateReport = useCallback(async () => {
@@ -164,6 +164,7 @@ export function MapView({
 			<ReportDetailsModal
 				activeReport={activeReport}
 				onClose={() => setActiveReportId(null)}
+				isManagement={isManagerView}
 			/>
 
 			<MapLocateButton
@@ -221,9 +222,8 @@ export function MapView({
 					reports={displayedReports}
 					accessibility={accessibility}
 					onReportClick={(report) => {
-						if (!isManagerView) {
-							setActiveReportId(report._id as Id<"reports">);
-						}
+						if (isManagerView) return;
+						setActiveReportId(report._id as Id<"reports">);
 					}}
 				/>
 			</MapGL>
