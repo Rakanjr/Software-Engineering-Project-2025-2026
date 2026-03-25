@@ -36,13 +36,17 @@ pnpm run dev
 Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
 Your app will connect to the Convex cloud backend automatically.
 
-User Account:
-JamieRushRandom@gmail.com
-JamieRush
+User Account
+```
+email: JamieRushRandom@gmail.com
+password: JamieRush
+```
 
-Manager Account:
-NotJamieRushRandom@gmail.com
-NotJamieRush
+Manager Account
+```
+email: NotJamieRushRandom@gmail.com
+password: NotJamieRush
+```
 
 You also can switch roles in 
 http://localhost:3001/myAccount
