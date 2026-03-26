@@ -7,7 +7,7 @@ import {
 } from "@urban-fix/config";
 import { useMutation } from "convex/react";
 import { Mic, MicOff } from "lucide-react";
-import { cacheSignal, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useSpeechToText } from "@/hooks/useSpeechToText";
 import { CategorySelector } from "./createReport/CategorySelector";
