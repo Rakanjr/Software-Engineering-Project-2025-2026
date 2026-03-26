@@ -59,16 +59,17 @@ The integration testing documentation is in UrbanFix_Milestone4_Integration_Test
 
 This project uses **Vitest** for frontend React component testing and **convex-test** for backend database logic testing.
 
-### Prerequisites
-Whenever you pull new test files from the repository, ensure your local environment is up to date:
-```bash
-pnpm install
-```
-
 To run the unit tests, type the following (from the root BinaryBunch folder):
 
 ```bash
 pnpm run test
+```
+
+
+### Prerequisites
+Whenever you pull new test files from the repository, ensure your local environment is up to date:
+```bash
+pnpm install
 ```
 
 ## Project Structure
