@@ -14,6 +14,12 @@ This project was created with [Better-T-Stack](https://github.com/AmanVarshney01
 - **Authentication** - Clerk
 - **Turborepo** - Optimized monorepo build system
 
+
+## Contribution note
+
+Management Dashboard Pop-up: For implementation details and commits by Soumiya, please refer to the management-dashboard-pop-up feature branch.
+
+
 ## System Requirement
 
 Node v24.14.0 (the latest lts version)
