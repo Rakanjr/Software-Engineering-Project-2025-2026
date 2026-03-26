@@ -55,7 +55,7 @@ or by hitting the user profile picture top right corner -> My Account -> Role:
 
 ## Tests
 
-The integration testing documentation is in UrbanFix_Milestone4_Integration_Test_Plan.pdf in the root folder.
+The integration testing documentation is in UrbanFix_Milestone4_Test_Plan_Final.pdf in the root folder.
 
 This project uses **Vitest** for frontend React component testing and **convex-test** for backend database logic testing.
 
