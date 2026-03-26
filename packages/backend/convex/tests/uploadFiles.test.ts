@@ -1,3 +1,4 @@
+import { ERRORS } from "@urban-fix/config";
 import type { GenericMutationCtx } from "convex/server";
 import { convexTest, type TestConvex } from "convex-test";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -46,6 +47,12 @@ describe("uploadFiles", () => {
 	});
 
 	describe("generateUploadUrl (mutation)", () => {
+		it("should throw an error when unauthenticated", async () => {
+			await expect(
+				t.mutation(api.uploadFiles.generateUploadUrl, {}),
+			).rejects.toThrow(ERRORS.UNAUTHENTICATED);
+		});
+
 		it("should generate an upload URL when authenticated", async () => {
 			// Create a user first
 			await createTestUser(t, {
